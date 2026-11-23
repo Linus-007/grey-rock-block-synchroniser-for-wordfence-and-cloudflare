@@ -108,10 +108,11 @@ class EvidenceTests(unittest.TestCase):
         for metadata in [None, '8.5', [], ['8.1']]:
             with patch.object(runtime.urllib.request, 'urlopen', return_value=io.StringIO(json.dumps({'version': '8.5.99', 'supported_versions': metadata}))):
                 with self.assertRaises(ValueError): runtime.resolve('8.5')
-        for version in ['8.2.35', '8.3.36', '8.4.27', '8.5.12']:
+        for version in ['8.2.36', '8.3.37', '8.4.28', '8.5.13']:
             with self.subTest(patched_version=version):
                 runtime.security_eligible(version)
-        for version in ['8.2.34', '8.3.35', '8.4.26', '8.5.11', '8.5.4']:
+        for version in ['8.2.35', '8.3.36', '8.4.27', '8.5.12',
+                        '8.2.34', '8.3.35', '8.4.26', '8.5.11', '8.5.4']:
             with self.subTest(unpatched_version=version):
                 with self.assertRaises(ValueError):
                     runtime.security_eligible(version)
