@@ -109,7 +109,7 @@ class CVEApprovalTests(unittest.TestCase):
         )
         self.assertEqual(record["approval"]["status"], "approved")
         self.assertEqual(record["approval"]["duration_days"], 30)
-        result = verify_approval(ROOT, CVE)
+        result = verify_approval(ROOT, CVE, now=datetime.fromisoformat(record["approval"]["approved_at_utc"]))
         self.assertEqual(
             result["approved_source_sha256"],
             record["approval"]["approved_source_sha256"],

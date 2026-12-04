@@ -61,13 +61,21 @@ class PHPUploadProgressMitigationTests(unittest.TestCase):
                 self.assertIn("compose exec --no-TTY wordpress", section)
                 self.assertIn("exit(1)", section)
 
-    def test_override_is_not_a_release_advisory_clearance(self):
+    def test_mitigation_is_preserved_after_advisory_retirement(self):
         import json
 
         policy = json.loads((ROOT / "security/php-support.json").read_text())
-        self.assertTrue(
-            any("CVE-2026-115560" in advisory
-                for advisory in policy["unresolved_advisories"])
+        self.assertEqual(policy["unresolved_advisories"], [])
+        self.assertEqual(
+            policy["minimum_patched"]["8.5"],
+            "8.5.13",
+        )
+        override = (
+            ROOT / "tests/docker/php-security.ini"
+        ).read_text()
+        self.assertIn(
+            "session.upload_progress.enabled=0",
+            override,
         )
 
 

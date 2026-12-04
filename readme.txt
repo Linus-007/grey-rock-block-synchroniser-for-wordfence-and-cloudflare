@@ -5,7 +5,7 @@ Tags: wordfence, cloudflare, firewall, security, multisite
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.3.20
+Stable tag: 1.3.21
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -533,6 +533,13 @@ No.
 
 == Changelog ==
 
+= 1.3.21 =
+* Prevent Cloudflare API authorization credentials from being forwarded through HTTP redirects.
+* Retire the resolved CVE-2026-115560 exception from active release governance while retaining mandatory patched PHP versions and historical approval records.
+* Correct historical Wordfence audit regression expectations and preserve compatibility coverage.
+* Improve Docker Compose integration-test output handling.
+
+
 = 1.3.20 =
 * Added Patchstack vulnerability disclosure reporting instructions to the plugin FAQ.
 * Documentation-only maintenance release; no changes to plugin runtime behaviour.
@@ -769,6 +776,10 @@ No.
 * Updated Grey Rock branding and release packaging.
 
 == Upgrade Notice ==
+
+= 1.3.21 =
+Security hardening for Cloudflare API requests and release-governance maintenance. Updating is recommended.
+
 
 = 1.3.20 =
 Documentation-only update adding Patchstack vulnerability disclosure instructions.

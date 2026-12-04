@@ -130,7 +130,15 @@ class PublicMetadataRegression(unittest.TestCase):
             for version in ['1.3.11','1.3.12','1.3.13']:
                 subprocess.run(['git','-C',str(root),'tag','v'+version],check=True)
             self.assertEqual(release_metadata.validate(root, VERSION), VERSION)
-            approved = verify_approval(root, 'CVE-2026-115560')
+            record = json.loads(
+                (root / 'security/cve-2026-115560-exception.json').read_text()
+            )
+            historical_date = parse_utc(
+                record['approval']['approved_at_utc'], 'approved_at_utc'
+            )
+            approved = verify_approval(
+                root, 'CVE-2026-115560', now=historical_date
+            )
             self.assertEqual(approved['approved_source_sha256'],
                              '8cf764c61a9dda76f747f5f7720e981bd81ee34e4ea2ec94b860aacb18a7bfae')
             for filename, old, new in [
@@ -147,7 +155,9 @@ class PublicMetadataRegression(unittest.TestCase):
             before = path.read_text()
             # Always change the fixture, including when VERSION is already 1.3.15.
             path.write_text(before + '\n// Unapproved source fixture.\n')
-            changed = verify_approval(root, 'CVE-2026-115560')
+            changed = verify_approval(
+                root, 'CVE-2026-115560', now=historical_date
+            )
             self.assertEqual(changed['approved_source_sha256'],
                              approved['approved_source_sha256'])
             self.assertNotEqual(changed['current_source_sha256'],
@@ -165,4 +175,6 @@ class PublicMetadataRegression(unittest.TestCase):
                 with self.subTest(reason=reason):
                     record_path.write_text(json.dumps(dict(record, approval=approval)))
                     with self.assertRaisesRegex(ValueError, reason):
-                        verify_approval(root, 'CVE-2026-115560')
+                        verify_approval(
+                            root, 'CVE-2026-115560', now=historical_date
+                        )

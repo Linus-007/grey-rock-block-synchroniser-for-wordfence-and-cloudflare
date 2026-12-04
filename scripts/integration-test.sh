@@ -68,6 +68,7 @@ ADMIN_PASSWORD_FILE=""
 
 COMPOSE_COMMAND=(
     sudo -n docker compose
+    --progress quiet
     --env-file "$RUNTIME_ENV"
     --project-name "$PROJECT_NAME"
     --file "$COMPOSE_FILE"

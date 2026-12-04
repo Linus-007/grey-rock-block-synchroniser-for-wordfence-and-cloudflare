@@ -90,9 +90,19 @@ foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $site) {
   finally { restore_current_blog(); }
 }
 history_check($posts === 0 && $items === [], '239 plugin hits do not become invented permanent blocks');
-history_check(AuditLog::count() === 107, '107 greyscale plugin hits retain site-scoped skip reasons');
+history_check(
+  (int) $wpdb->get_var(
+    "SELECT COUNT(*) FROM `{$wpdb->prefix}wpcf_sync_audit`"
+  ) === 107,
+  '107 greyscale audit records are preserved'
+);
 switch_to_blog((int) $salus);
-history_check(AuditLog::count() === 132, '132 salus plugin hits retain separate audit history');
+history_check(
+  (int) $wpdb->get_var(
+    "SELECT COUNT(*) FROM `{$wpdb->prefix}wpcf_sync_audit`"
+  ) === 132,
+  '132 salus audit records are preserved'
+);
 restore_current_blog();
 history_check(AuditLog::count(['ip' => '158.101.19.62']) === 0, 'Salus IP does not leak into greyscale audit');
 
@@ -187,10 +197,14 @@ try {
     history_check(abs((new DateTimeImmutable($recorded, $expected_zone))->getTimestamp() - time()) <= 2, 'Cold-cache fenced audit preserves named and fractional-offset timezone semantics');
   }
   update_option('timezone_string', $saved_zone); update_option('gmt_offset', $saved_offset);
-  // New request pruning is exercised explicitly via the same service state.
-  (new ReflectionProperty(AuditLog::class, 'pruned'))->setValue(null, []);
+  // Since 1.3.16, audit evidence is retained without pruning.
   AuditLog::record('8.8.8.8', 'skip', 'retention fixture', $now);
-  history_check($wpdb->get_var("SELECT id FROM {$wpdb->prefix}wpcf_sync_audit WHERE fingerprint='old-fixture'") === null, 'Thirty-day audit retention operates independently of state');
+  history_check(
+    (int) $wpdb->get_var(
+      "SELECT COUNT(*) FROM `{$wpdb->prefix}wpcf_sync_audit` WHERE fingerprint='old-fixture' AND created_at < DATE_SUB(NOW(), INTERVAL 30 DAY)"
+    ) === 1,
+    'Audit evidence older than 30 days remains preserved'
+  );
 } finally { $lease->release(); }
 // A replaced destination lease cannot append audit history or erase its successor.
 $stale = new DestinationLease('fixture:stale-audit'); $stale->acquire();

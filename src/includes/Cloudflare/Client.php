@@ -45,7 +45,7 @@ final class Client {
   private const MAX_RESPONSE_BYTES = 1048576;
   private const MAX_COMMENT_LENGTH = 200;
   private const HTTP_TIMEOUT_SECONDS = 30;
-  private const HTTP_REDIRECTION_LIMIT = 3;
+  private const HTTP_REDIRECTION_LIMIT = 0;
 
   private string $token;
   private string $zone;

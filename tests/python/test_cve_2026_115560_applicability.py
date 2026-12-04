@@ -76,10 +76,10 @@ class CVE2026115560ApplicabilityTests(unittest.TestCase):
         self.assertEqual(expires - approved, timedelta(days=30))
         self.assertEqual(
             approval["approved_source_sha256"],
-            verify_approval(ROOT, CVE)["approved_source_sha256"],
+            verify_approval(ROOT, CVE, now=approved)["approved_source_sha256"],
         )
         self.assertTrue(approval["decision_record"])
-        verify_approval(ROOT, CVE)
+        verify_approval(ROOT, CVE, now=approved)
 
     def test_exception_expiry_never_controls_plugin_runtime(self):
         """Release governance must not control installed plugin operation."""
@@ -123,13 +123,19 @@ class CVE2026115560ApplicabilityTests(unittest.TestCase):
             approval["decision_record"],
         )
 
-    def test_advisory_remains_in_policy(self):
+    def test_patched_advisory_is_retired_from_active_policy(self):
         policy = json.loads(
             (ROOT / "security/php-support.json").read_text()
         )
-        self.assertTrue(
-            any(CVE in item
-                for item in policy["unresolved_advisories"])
+        self.assertEqual(policy["unresolved_advisories"], [])
+        self.assertEqual(
+            policy["minimum_patched"],
+            {
+                "8.2": "8.2.36",
+                "8.3": "8.3.37",
+                "8.4": "8.4.28",
+                "8.5": "8.5.13",
+            },
         )
 
 
