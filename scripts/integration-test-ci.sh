@@ -24,6 +24,10 @@ test -x "$SESSION_RESOLVER"
 
 "$SESSION_RESOLVER" --refresh >/dev/null
 
+# GitHub API credentials are needed only during version resolution.
+# Do not propagate them to Docker or subsequent integration commands.
+unset GITHUB_TOKEN GH_TOKEN
+
 # shellcheck disable=SC1090
 source "$SESSION_ENV"
 

@@ -21,14 +21,37 @@ import urllib.request
 
 destination = pathlib.Path(sys.argv[1])
 
-def get_json(url):
-    request = urllib.request.Request(
-        url,
-        headers={
-            "Accept": "application/json",
-            "User-Agent": "Grey-Rock-Test-Resolver",
-        },
-    )
+def get_json(url, github_auth=False):
+    headers = {
+        "Accept": "application/json",
+        "User-Agent": "Grey-Rock-Test-Resolver",
+    }
+
+    token = None
+
+    if github_auth:
+        if url != "https://api.github.com/repos/wp-cli/wp-cli/releases/latest":
+            raise ValueError("Unexpected authenticated API destination.")
+
+        token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+
+        if os.environ.get("GITHUB_ACTIONS") == "true" and not token:
+            raise RuntimeError("GitHub Actions API token is unavailable.")
+
+        if token:
+            headers["Authorization"] = "Bearer " + token
+
+    request = urllib.request.Request(url, headers=headers)
+
+    if token:
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, hdrs, newurl):
+                return None
+
+        opener = urllib.request.build_opener(NoRedirect())
+        with opener.open(request, timeout=30) as response:
+            return json.load(response)
+
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)
 
@@ -64,7 +87,8 @@ if not wordfence_version:
     raise SystemExit("Could not resolve current stable Wordfence release.")
 
 wpcli_payload = get_json(
-    "https://api.github.com/repos/wp-cli/wp-cli/releases/latest"
+    "https://api.github.com/repos/wp-cli/wp-cli/releases/latest",
+    github_auth=True,
 )
 wpcli_version = str(wpcli_payload.get("tag_name", "")).lstrip("v")
 

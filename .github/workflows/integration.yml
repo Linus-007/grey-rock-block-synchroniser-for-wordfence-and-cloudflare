@@ -68,6 +68,8 @@ jobs:
         run: make release VERSION="${{ steps.version.outputs.value }}"
 
       - name: Run disposable WordPress integration test
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: ./scripts/integration-test-ci.sh
 
       - name: Publish integration summary
@@ -119,6 +121,8 @@ jobs:
         run: make release VERSION="${{ steps.version.outputs.value }}"
 
       - name: Run all 180 disposable InnoDB scenarios
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: timeout --signal=TERM --kill-after=120s 75m ./scripts/integration-test-ci.sh
 
       - name: Publish integration summary
