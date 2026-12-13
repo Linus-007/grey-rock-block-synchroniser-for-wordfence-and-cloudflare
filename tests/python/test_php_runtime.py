@@ -66,6 +66,10 @@ class RuntimeTests(unittest.TestCase):
             """))
             env = dict(os.environ, PYTHONPATH=directory, GREY_ROCK_TEST_CACHE_DIR=directory, PHP_TEST_BRANCH="8.5")
             env.pop('EXPECTED_PHP_VERSION', None)
+            # Offline API fixtures must not inherit CI authentication context.
+            # Production GitHub Actions credential enforcement remains enabled.
+            for key in ('GITHUB_ACTIONS', 'GITHUB_TOKEN', 'GH_TOKEN'):
+                env.pop(key, None)
             command = ['bash', str(ROOT / 'scripts/resolve-test-session.sh')]
             result = subprocess.run(command, env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)

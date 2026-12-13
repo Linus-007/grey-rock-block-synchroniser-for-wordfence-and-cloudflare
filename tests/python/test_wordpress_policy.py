@@ -96,6 +96,10 @@ class WordPressPolicyTests(unittest.TestCase):
             '''))
             env = dict(os.environ, PYTHONPATH=directory, GREY_ROCK_TEST_CACHE_DIR=directory, PHP_TEST_BRANCH="8.5")
             env.pop('EXPECTED_PHP_VERSION', None)
+            # Offline API fixtures must not inherit CI authentication context.
+            # Production GitHub Actions credential enforcement remains enabled.
+            for key in ('GITHUB_ACTIONS', 'GITHUB_TOKEN', 'GH_TOKEN'):
+                env.pop(key, None)
             session = folder / 'session.env'
             good = [{'current': v, 'response': 'latest'} for v in ['7.0', '9.0-RC1', '8.0.1']]
             command = ['bash', str(ROOT / 'scripts/resolve-test-session.sh')]
