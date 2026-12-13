@@ -3,9 +3,9 @@ Contributors: greyscalezone
 Donate link: https://ko-fi.com/greyscalezone
 Tags: wordfence, cloudflare, firewall, security, multisite
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.3.21
+Stable tag: 1.3.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -533,6 +533,10 @@ No.
 
 == Changelog ==
 
+= 1.3.22 =
+* Confirm compatibility with WordPress 7.2 using the disposable WordPress, Wordfence and MariaDB integration suite.
+* Update WordPress compatibility metadata. No changes to plugin runtime behaviour.
+
 = 1.3.21 =
 * Prevent Cloudflare API authorization credentials from being forwarded through HTTP redirects.
 * Retire the resolved CVE-2026-115560 exception from active release governance while retaining mandatory patched PHP versions and historical approval records.
@@ -776,6 +780,9 @@ No.
 * Updated Grey Rock branding and release packaging.
 
 == Upgrade Notice ==
+
+= 1.3.22 =
+WordPress 7.2 compatibility maintenance. No changes to plugin runtime behaviour.
 
 = 1.3.21 =
 Security hardening for Cloudflare API requests and release-governance maintenance. Updating is recommended.

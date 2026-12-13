@@ -2,8 +2,8 @@
 
 Grey Rock Block Synchroniser for Wordfence and Cloudflare synchronises IP addresses blocked by Wordfence with Cloudflare so unwanted traffic can be stopped at Cloudflare's network edge before it reaches the WordPress server.
 
-![Version](https://img.shields.io/badge/version-1.3.21-blue)
-![Tested with WordPress 7.1](https://img.shields.io/badge/WordPress-tested%20with%207.1-blueviolet)
+![Version](https://img.shields.io/badge/version-1.3.22-blue)
+![Tested with WordPress 7.2](https://img.shields.io/badge/WordPress-tested%20with%207.2-blueviolet)
 ![Licence](https://img.shields.io/badge/licence-GPLv2-blue)
 
 > **Important:** This plugin is not affiliated with Wordfence or Cloudflare.
@@ -1103,6 +1103,11 @@ The generated release file is:
     dist/grey-rock-block-synchroniser-for-wordfence-and-cloudflare.zip
 
 ## Changelog
+
+### 1.3.22
+- Verified compatibility with WordPress 7.2 and Wordfence 9.2.1 using the disposable integration suite.
+- Completed 180 real MariaDB/InnoDB concurrency scenarios successfully.
+- Updated compatibility metadata without changing plugin runtime behaviour.
 
 ### 1.3.21
 - Disable Cloudflare API HTTP redirects to protect authorization credentials.
