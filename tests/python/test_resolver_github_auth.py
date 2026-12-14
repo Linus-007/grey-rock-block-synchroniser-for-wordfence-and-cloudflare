@@ -165,5 +165,51 @@ class ResolverGitHubAuthenticationTests(unittest.TestCase):
             builder.assert_not_called()
 
 
+    def test_all_workflow_integration_steps_have_api_credentials(self):
+        """Every GitHub Actions CI resolver entry point needs a token."""
+        import re
+
+        workflow_dir = ROOT / ".github/workflows"
+        discovered = []
+
+        for workflow in sorted(workflow_dir.glob("*.yml")):
+            lines = workflow.read_text(encoding="utf-8").splitlines()
+
+            for index, line in enumerate(lines):
+                if not re.match(r"^      - name: ", line):
+                    continue
+
+                end = next(
+                    (
+                        position
+                        for position in range(index + 1, len(lines))
+                        if re.match(r"^      - name: ", lines[position])
+                    ),
+                    len(lines),
+                )
+
+                step = "\n".join(lines[index:end])
+
+                if "integration-test-ci.sh" not in step:
+                    continue
+
+                discovered.append((workflow.name, index + 1))
+
+                self.assertRegex(
+                    step,
+                    r"(?m)^        env:$",
+                    f"Missing step environment: {workflow}:{index + 1}",
+                )
+
+                self.assertIn(
+                    "          GITHUB_TOKEN: " + "$" + "{{ github.token }}",
+                    step.splitlines(),
+                    f"Missing GitHub token: {workflow}:{index + 1}",
+                )
+
+        self.assertTrue(discovered, "No CI resolver entry points found")
+        self.assertEqual(len(discovered), 3, discovered)
+
+
 if __name__ == "__main__":
     unittest.main()

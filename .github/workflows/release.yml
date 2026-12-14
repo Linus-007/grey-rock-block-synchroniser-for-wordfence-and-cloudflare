@@ -109,6 +109,8 @@ jobs:
         run: ./scripts/security-check.sh
 
       - name: Validate disposable WordPress compatibility before publication
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: ./scripts/integration-test-ci.sh
 
       - name: Require all release evidence and atomic fencing
