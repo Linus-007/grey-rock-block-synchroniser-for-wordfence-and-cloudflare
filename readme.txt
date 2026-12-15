@@ -5,7 +5,7 @@ Tags: wordfence, cloudflare, firewall, security, multisite
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.3.22
+Stable tag: 1.3.23
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -533,6 +533,11 @@ No.
 
 == Changelog ==
 
+= 1.3.23 =
+* Correct GitHub release workflow authentication for WP-CLI version resolution.
+* Add regression coverage for GitHub Actions integration credentials.
+* Retain WordPress 7.2 compatibility with no plugin runtime changes.
+
 = 1.3.22 =
 * Confirm compatibility with WordPress 7.2 using the disposable WordPress, Wordfence and MariaDB integration suite.
 * Update WordPress compatibility metadata. No changes to plugin runtime behaviour.
@@ -780,6 +785,9 @@ No.
 * Updated Grey Rock branding and release packaging.
 
 == Upgrade Notice ==
+
+= 1.3.23 =
+WordPress 7.2 compatibility maintenance and release infrastructure correction. No plugin runtime changes.
 
 = 1.3.22 =
 WordPress 7.2 compatibility maintenance. No changes to plugin runtime behaviour.
