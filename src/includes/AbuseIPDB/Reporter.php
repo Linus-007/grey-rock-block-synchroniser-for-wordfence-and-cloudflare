@@ -443,17 +443,19 @@ final class Reporter {
         $selected = []; $ips = [];
         for ($page = 0; $page < self::MAX_PAGES; $page++) {
           if ($deadline !== null && hrtime(true) >= $deadline) { break; }
-          $args = [self::scope($options), $network, $now, $now - 30 * DAY_IN_SECONDS];
-          $after = '';
           if ($cursor) {
-            $after = ' AND (evidence_at > %d OR (evidence_at = %d AND incident > %s))';
-            array_push($args, $cursor['at'], $cursor['at'], $cursor['id']);
+            $candidates = $wpdb->get_results($wpdb->prepare(
+              "SELECT * FROM {$reports} WHERE api_scope=%s AND network_id=%d AND status='pending' AND retry_at<=%d AND evidence_at>%d AND (evidence_at > %d OR (evidence_at = %d AND incident > %s)) ORDER BY evidence_at,incident LIMIT %d",
+              self::scope($options), $network, $now, $now - 30 * DAY_IN_SECONDS,
+              $cursor['at'], $cursor['at'], $cursor['id'], self::PAGE_SIZE
+            ), ARRAY_A);
+          } else {
+            $candidates = $wpdb->get_results($wpdb->prepare(
+              "SELECT * FROM {$reports} WHERE api_scope=%s AND network_id=%d AND status='pending' AND retry_at<=%d AND evidence_at>%d ORDER BY evidence_at,incident LIMIT %d",
+              self::scope($options), $network, $now, $now - 30 * DAY_IN_SECONDS,
+              self::PAGE_SIZE
+            ), ARRAY_A);
           }
-          $args[] = self::PAGE_SIZE;
-          $candidates = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$reports} WHERE api_scope=%s AND network_id=%d AND status='pending' AND retry_at<=%d AND evidence_at>%d{$after} ORDER BY evidence_at,incident LIMIT %d",
-            ...$args
-          ), ARRAY_A);
           if (!is_array($candidates) || ($wpdb->last_error ?? '') !== '') {
             throw new \RuntimeException('Reporting queue read failed.');
           }
