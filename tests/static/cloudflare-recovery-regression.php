@@ -2,6 +2,21 @@
 
 declare(strict_types=1);
 
+namespace WPCF\FirewallSync\Services {
+  final class SyncScheduler { public static function assert_active_lease(): void {} }
+  if (!class_exists(DestinationLease::class, false)) {
+    final class DestinationLease {
+      public function __construct(string $scope) {}
+      public function acquire(): void {}
+      public function release(): void {}
+      public function assert_live(): array { return ['pending' => '']; }
+      public function pending(): string { return ''; }
+      public function set_pending(string $value): void {}
+      public static function assert_held_leases(): void {}
+    }
+  }
+
+}
 namespace WPCF\FirewallSync\Cloudflare {
   function time(): int { return $GLOBALS['clock']; }
   function usleep(int $microseconds): void { $GLOBALS['sleeps']++; }
@@ -15,6 +30,10 @@ namespace {
   $transients = [];
   $clock = 2000000000;
   $sleeps = 0;
+  function is_multisite(): bool { return false; }
+  function get_option($key, $default = false) { return $GLOBALS['fixture_options'][$key] ?? $default; }
+  function add_option($key, $value, ...$args): bool { $GLOBALS['fixture_options'][$key] = $value; return true; }
+  function update_option($key, $value, ...$args): bool { $GLOBALS['fixture_options'][$key] = $value; return true; }
   function __($text, $domain = null): string { return $text; }
   function sanitize_text_field($text): string { return trim(strip_tags((string) $text)); }
   function wp_json_encode($value): string { return json_encode($value, JSON_THROW_ON_ERROR); }
@@ -44,6 +63,7 @@ namespace {
   function check(bool $condition, string $message): void { if (!$condition) { throw new RuntimeException($message); } }
   require $root . '/src/includes/Services/IpValidator.php';
   require $root . '/src/includes/Services/CloudflareIdentifierValidator.php';
+  require $root . '/src/includes/Services/ZoneRuleOwnershipStore.php';
   require $root . '/src/includes/Cloudflare/Client.php';
   $account = str_repeat('a', 32);
   $list = str_repeat('b', 32);
@@ -183,6 +203,39 @@ namespace {
     $client = new Client('fixture-credential-value', '');
     check(!$client->remove_ip_from_account_list($account, $list, '8.8.8.8'), 'Failed asynchronous deletion reported success.');
     check($client->get_current_account_list_ips($account, $list) === ['8.8.8.8'], 'Failed deletion removed actual membership from the cache.');
+  };
+  $cases['multi-removal-count'] = function () use ($account, $list, $operation): void {
+    // A separate writer replaces the surviving item between completed operations.
+    foreach (['two', 'replacement'] as $current_id) {
+      $GLOBALS['requests'] = [];
+      $GLOBALS['queue'] = [
+        reply([['id' => 'one', 'ip' => '8.8.8.8']], ['cursors' => ['after' => 'next']]),
+        reply([['id' => 'two', 'ip' => '1.1.1.1']], ['cursors' => ['after' => null]]),
+        reply(['operation_id' => $operation]), reply(['id' => $operation, 'status' => 'completed']),
+        reply([['id' => 'other', 'ip' => '9.9.9.9']], ['cursors' => ['after' => 'next']]),
+        reply([['id' => $current_id, 'ip' => '1.1.1.1']], ['cursors' => ['after' => null]]),
+        reply(['operation_id' => $operation]), reply(['id' => $operation, 'status' => 'completed']),
+      ];
+      $client = new Client('fixture-credential-value', '');
+      check($client->remove_ip_from_account_list($account, $list, '8.8.8.8'), 'First removal failed.');
+      check($client->remove_ip_from_account_list($account, $list, '1.1.1.1'), 'Second removal failed.');
+      $requests = $GLOBALS['requests'];
+      check(array_column($requests, 0) === ['GET','GET','DELETE','GET','GET','GET','DELETE','GET'], 'Expected two complete lookups and confirmations.');
+      check(json_decode($requests[2][2]['body'], true)['items'][0]['id'] === 'one', 'Incorrect first identity.');
+      check(json_decode($requests[6][2]['body'], true)['items'][0]['id'] === $current_id, 'Stale second identity.');
+      check(!$GLOBALS['queue'], 'Unexpected unused responses.');
+    }
+  };
+  $cases['membership-after-delete'] = function () use ($account, $list, $operation): void {
+    $GLOBALS['queue'] = [
+      reply([['id'=>'one','ip'=>'8.8.8.8'], ['id'=>'two','ip'=>'1.1.1.1']]),
+      reply(['operation_id'=>$operation]), reply(['id'=>$operation,'status'=>'completed']),
+      reply([]),
+    ];
+    $client = new Client('fixture-credential-value', '');
+    check($client->remove_ip_from_account_list($account, $list, '8.8.8.8'), 'Removal failed.');
+    check(!$client->account_list_contains_ip($account, $list, '1.1.1.1') && !$GLOBALS['queue']
+      && $client->get_last_error_message() === '', 'Stale membership survived a deletion.');
   };
   $cases['async-id-mismatch'] = function () use ($account, $list, $operation): void {
     $GLOBALS['queue'] = [reply([]), reply(['operation_id' => $operation]), reply(['id' => 'wrong', 'status' => 'completed'])];

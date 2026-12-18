@@ -46,6 +46,7 @@ namespace {
   check($stopped, 'Site renewal failure was not latched.');
   $release->invoke(null);
   $GLOBALS['options'] = [];
+  $GLOBALS['options']['firewall_sync_zone_rule_ownership'] = [str_repeat('c', 32) => ['8.8.8.8' => [str_repeat('1', 32) => true]]];
   $GLOBALS['replace_site_during_http'] = true;
   $result = SyncScheduler::run_cleanup();
   check(!$result['complete'] && $GLOBALS['watermarks'] === [], 'HTTP replacement permitted local cleanup.');

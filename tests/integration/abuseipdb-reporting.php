@@ -72,8 +72,21 @@ ar_submit($entry,$options); Reporter::daily();
 ar_ok(ar_calls() === 1, 'Persistent same-incident deduplication');
 
 // A second Wordfence hit in the same burst is not a second API report.
-$repeat = ar_entry('8.8.1.1', 'SQL injection attack', 5);
+$repeatAt = $entry['evidence'] - 5;
+$repeat = [
+  'ip' => $entry['ip'],
+  'record_local' => true,
+  'evidence' => $repeatAt,
+  'reporting' => [
+    Evidence::incident($entry['ip'], $repeatAt, 'fixture', 'SQL injection attack')
+  ]
+];
+$repeatId = $repeat['reporting'][0]['incident'];
+ar_ok($repeatId !== $id, 'Distinct burst incident identities');
 ar_submit($repeat, $options);
+printf("DEDUP first=%s repeat=%s delta=%d calls=%d\n",
+  ar_status($id), ar_status($repeatId),
+  $entry['evidence'] - $repeatAt, ar_calls());
 ar_ok(
   ar_status($repeat['reporting'][0]['incident']) === 'duplicate'
   && ar_calls() === 1,

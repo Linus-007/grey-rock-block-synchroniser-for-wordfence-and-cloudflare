@@ -113,6 +113,7 @@ namespace {
   require $root . '/src/includes/Services/IpValidator.php';
   require $root . '/src/includes/Services/CloudflareIdentifierValidator.php';
   require $root . '/src/includes/Services/DestinationLease.php';
+  require $root . '/src/includes/Services/ZoneRuleOwnershipStore.php';
   require $root . '/src/includes/Cloudflare/Client.php';
   require $root . '/src/includes/Services/SyncScheduler.php';
   function check(bool $condition, string $message): void { if (!$condition) { throw new RuntimeException($message); } }
@@ -174,6 +175,7 @@ namespace {
   };
   $cases['cleanup-partial-progress'] = function (): void {
     $GLOBALS['cleanup_partial'] = true;
+    $GLOBALS['options']['firewall_sync_zone_rule_ownership'] = [str_repeat('c', 32) => ['8.8.8.8' => [str_repeat('1', 32) => true]]];
     $result = SyncScheduler::run_cleanup();
     check(!$result['complete'] && $result['removed'] === ['8.8.8.8'], 'Later failure concealed completed cleanup progress.');
     check(!get_option('firewall_sync_is_running'), 'Partial cleanup leaked its lock.');

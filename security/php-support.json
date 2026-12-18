@@ -1,6 +1,6 @@
 {
   "source": "https://www.php.net/supported-versions.php",
-  "reviewed": "2026-11-23",
+  "reviewed": "2026-12-17",
   "review_by": "2026-12-31",
   "branches": {
     "8.2": "2026-12-31",
@@ -11,10 +11,10 @@
   "advisory_source": "https://www.php.net/archive/2026.php",
   "unresolved_advisories": [],
   "minimum_patched": {
-    "8.2": "8.2.36",
-    "8.3": "8.3.37",
-    "8.4": "8.4.28",
-    "8.5": "8.5.13"
+    "8.2": "8.2.37",
+    "8.3": "8.3.38",
+    "8.4": "8.4.29",
+    "8.5": "8.5.14"
   },
-  "minimum_patched_reason": "CVE-2026-115560 is addressed by the reviewed upstream PHP security releases. The minimum patched versions remain mandatory. Historical plugin-scoped exception approvals are retained for audit but are no longer used to authorize releases. Newly unresolved upstream advisories remain subject to fail-closed release governance."
+  "minimum_patched_reason": "Require the PHP security releases of 17 December 2026 or later on each reviewed branch. CVE-2026-115560 is addressed by the reviewed upstream PHP security releases. The minimum patched versions remain mandatory. Historical plugin-scoped exception approvals are retained for audit but are no longer used to authorize releases. Newly unresolved upstream advisories remain subject to fail-closed release governance."
 }

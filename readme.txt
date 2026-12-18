@@ -5,7 +5,7 @@ Tags: wordfence, cloudflare, firewall, security, multisite
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.3.23
+Stable tag: 1.3.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,13 @@ The plugin supports two Cloudflare destinations.
 = Zone Access Rules =
 
 Creates Cloudflare IP block rules for one zone.
+
+For automatic expiry and Wordfence withdrawal, Grey Rock checks the
+zone, IP address and Cloudflare rule ID against its record of creating the
+rule. It leaves independent rules and older rules without proof of ownership
+in place, even if they block the same IP. Review these rules in Cloudflare
+before removing them manually. Explicit administrator removal is a separate
+operation.
 
 Use this mode when Wordfence blocks should protect one Cloudflare zone.
 
@@ -240,6 +247,13 @@ Eligible pending incidents expire at 30 days from source evidence. Uncertain
 submissions are never automatically replayed. Accepted incident receipts survive
 mode changes and process restarts. Bulk submits at most once per API key per
 24 hours, with 9,999 distinct addresses maximum; remaining evidence stays queued.
+Immediate mode starts up to 10 requests per dispatch and stops claiming
+new work after 20 seconds. A request already in progress may finish later.
+HTTP 401 and 403 leave evidence pending and pause reporting for that key
+for at least 15 minutes. Changing keys does not transfer pending evidence.
+Settings saves preserve the daily reporting deadline. On multisite, run
+WP-Cron for each independently configured site, including low-traffic sites.
+
 Limits are observed from reporting responses only. The user manages API allowance.
 Ko-fi support is an ordinary external link; no payment data is collected.
 
@@ -293,6 +307,10 @@ The plugin stores its configuration in the WordPress database. This includes the
 
 When optional AbuseIPDB reporting is configured, its API key is also stored in the configuration. Shared InnoDB tables retain incident identities, public IPs, categories, fixed evidence descriptions, original timestamps, destination associations, pending/accepted/uncertain status and response-header limit observations. Pending evidence cannot be submitted after 30 days; durable receipts prevent duplicate reporting. Uninstall removes these tables and credentials.
 
+For Zone Access Rules, Grey Rock stores Cloudflare rule IDs by zone and
+public IP in site or network options. It uses these records to identify
+rules during automatic removal. Uninstall removes the local records.
+
 The plugin stores synchronised public IP addresses, block reasons, timestamps, expiration information and retry state in a site-specific WordPress database table.
 
 When DDNS lookup is configured, the plugin also stores the hostname, the most recently accepted public addresses, lookup timestamps, lookup status and a safe error message in WordPress options.
@@ -327,12 +345,10 @@ The plugin does not initiate PHP sessions, change session
 serialisation handlers at runtime, or manipulate PHP session
 upload-progress functionality.
 
-This finding does not certify the hosting PHP runtime, WordPress,
-Wordfence, other plugins or dependencies. The underlying PHP
-vulnerability is not represented as patched.
-
-The existing plugin-scoped exception, approval history and
-security controls remain unchanged.
+PHP has fixed CVE-2026-115560 upstream. Grey Rock retains the original
+assessment and approval for audit purposes. The release process no longer
+uses that exception. Administrators should check their installed PHP build
+with their hosting provider.
 
 == Installation ==
 
@@ -480,7 +496,11 @@ Yes. It supports shared Network Admin settings, optional site-specific overrides
 
 = Why are cleanup and reconciliation unavailable on some inheriting sites? =
 
-An inheriting site may share a Cloudflare destination with other sites. Its local log cannot determine whether another site still requires the same Cloudflare entry.
+An individual site cannot remove entries from an inherited destination.
+For a shared Account IP List, network synchronisation checks ownership
+across inheriting sites after all of them complete successfully. If a site
+fails, is disabled or is not due, Grey Rock skips this reconciliation.
+This network operation does not reconcile Zone Access Rules.
 
 = Does the every-minute interval run at an exact time? =
 
@@ -532,6 +552,16 @@ No.
 6. Configure a Cloudflare Custom Rule to block requests from addresses contained in the synchronised IP list.
 
 == Changelog ==
+
+= 1.3.24 =
+* Automatic zone cleanup now checks the Cloudflare rule ID before deletion.
+* Refresh expiry dates when Wordfence extends, shortens or makes a block permanent.
+* Keep AbuseIPDB evidence queued after authentication failures and resume large queue scans.
+* Preserve the daily reporting deadline when settings change.
+* Verify block and ownership tables during migration and retry failed legacy updates.
+* Reduce repeated Cloudflare list lookups during consecutive removals.
+* Limit immediate AbuseIPDB dispatches, record daily failures without request data and keep pending evidence available for retry.
+* Update release checks for the December PHP security fixes.
 
 = 1.3.23 =
 * Correct GitHub release workflow authentication for WP-CLI version resolution.
@@ -786,6 +816,9 @@ No.
 
 == Upgrade Notice ==
 
+= 1.3.24 =
+Older Cloudflare zone rules without recorded ownership may remain after expiry. Review them before manual removal.
+
 = 1.3.23 =
 WordPress 7.2 compatibility maintenance and release infrastructure correction. No plugin runtime changes.
 
@@ -845,7 +878,7 @@ Security-focused release that hardens synchronization locking, public-IP and Clo
 PHP 8.2 is the minimum supported branch. Security support requires the
 latest stable patch of an upstream
 security-maintained, reviewed branch with no known unresolved applicable
-vulnerability. The reviewed 2026-10-24 policy covers PHP 8.2–8.5 and requires
+vulnerability. The reviewed 2026-12-17 policy covers PHP 8.2–8.5 and requires
 review by 2026-12-31; CI resolves and checks every branch, including exact PHP
 patches in WordPress and WP-CLI. Configured CI coverage is not completed testing.
 WordPress 7.0 is the technical minimum; security support targets current stable
@@ -864,11 +897,8 @@ and MFA for administration (test AJAX, REST, WP-CLI and authentication flows),
 Tunnel to reduce origin exposure, One/WARP for authorized administrators, WAF,
 secure TLS and Wordfence. Prefer free tiers where suitable.
 
-As of the 2026-10-24 advisory review, no resolved PHP patch is certified for
-security support here. The October 21 fixes address CVE-2026-109618 and
-CVE-2026-109619, but the October 23 notice describes CVE-2026-115560 pending a
-regular release. Patches through 8.2.35, 8.3.36, 8.4.27 and 8.5.12 are excluded
-by this policy; future versions still require advisory clearance before release.
-The matrix covers maintained candidate branches; current known-affected
-candidates fail closed. No configuration mitigation is treated as a fixed
-version. See https://www.php.net/archive/2026.php for the upstream notices.
+The December 2026 release checks require at least PHP 8.2.37, 8.3.38,
+8.4.29 or 8.5.14 on the corresponding reviewed branch. Use the latest
+stable security update for your branch. Check your hosting provider's
+security notices if it backports fixes. PHP 8.6 is outside this release
+matrix. See https://www.php.net/archive/2026.php for upstream notices.

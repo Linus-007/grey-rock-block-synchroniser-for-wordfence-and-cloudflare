@@ -30,6 +30,10 @@ validate:
 	@$(PYTHON) -m py_compile "$(BUILD_SCRIPT)"
 	@echo "Running static regression checks..."
 	@$(PHP) tests/static/abuseipdb-evidence-regression.php
+	@$(PHP) tests/static/abuseipdb-auth-regression.php
+	@$(PHP) tests/static/abuseipdb-daily-regression.php
+	@$(PHP) tests/static/zone-expiration-regression.php
+	@$(PHP) tests/static/zone-ownership-regression.php
 	@$(PHP) tests/static/independent-worker-regression.php
 	@$(PHP) tests/static/independent-state-regression.php
 	@$(PHP) tests/static/independent-lock-regression.php
@@ -52,6 +56,7 @@ validate:
 	@$(PHP) tests/static/admin-authorization-security-regression.php
 	@$(PHP) tests/static/network-credential-security-regression.php
 	@$(PHP) tests/static/wordpress-compatibility-regression.php
+	@$(PHP) tests/static/migration-retry-regression.php
 	@$(PHP) tests/static/wordpress-multisite-lifecycle-regression.php
 	@$(PHP) tests/static/log-ui-regression.php
 	@$(PHP) tests/static/audit-membership-transition-regression.php

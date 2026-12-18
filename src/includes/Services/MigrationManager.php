@@ -65,7 +65,7 @@ final class MigrationManager {
   }
 
   private static function migrate_to_1_0_0(): void {
-    BlockLogger::create_table();
+    self::prepare_log();
   }
 
   /**
@@ -81,6 +81,9 @@ final class MigrationManager {
     if (!isset($options['configuration_source'])) {
       $options['configuration_source'] = Config::SOURCE_SITE;
       update_option(Config::SITE_OPTION, $options);
+      if ((Config::get_site_options()['configuration_source'] ?? null) !== Config::SOURCE_SITE) {
+        throw new \RuntimeException('Grey Rock could not preserve the site configuration source.');
+      }
     }
   }
 
@@ -90,7 +93,7 @@ final class MigrationManager {
   private static function migrate_to_1_1_1(): void {
     global $wpdb;
 
-    BlockLogger::create_table();
+    self::prepare_log();
 
     $table = $wpdb->prefix . BlockLogger::TABLE;
 
@@ -98,11 +101,14 @@ final class MigrationManager {
      * Older failed rows received a synced_at timestamp from the former
      * column default. Mark those rows as unsynchronized so retries work.
      */
-    $wpdb->query(
+    $updated = $wpdb->query(
       "UPDATE {$table}
        SET synced_at = NULL
        WHERE fail_count > 0"
     );
+    if ($updated === false || $wpdb->last_error !== '') {
+      throw new \RuntimeException('Grey Rock could not repair legacy synchronisation rows.');
+    }
   }
 
   /**
@@ -114,6 +120,51 @@ final class MigrationManager {
    */
   private static function migrate_to_1_3_8(): void {
     BlockOwnership::create_table();
+    self::verify_schema(BlockOwnership::TABLE, ['ip', 'owner', 'created_at'], [
+      'PRIMARY' => ['ip', 'owner'],
+    ]);
+  }
+
+  private static function prepare_log(): void {
+    BlockLogger::create_table();
+    self::verify_schema(BlockLogger::TABLE, [
+      'id', 'ip', 'reason', 'created_at', 'synced_at', 'expires_at', 'fail_count',
+    ], ['PRIMARY' => ['id'], 'ip' => ['ip']]);
+  }
+
+  /** dbDelta descriptions alone cannot confirm the resulting schema. */
+  private static function verify_schema(string $suffix, array $required, array $keys): void {
+    global $wpdb;
+    $table = $wpdb->prefix . $suffix;
+    $columns = $wpdb->get_results($wpdb->prepare('SHOW COLUMNS FROM %i', $table), ARRAY_A);
+    if ($wpdb->last_error !== '' || !is_array($columns)
+      || array_diff($required, array_column($columns, 'Field')) !== []) {
+      throw new \RuntimeException('Grey Rock migration could not verify required columns.');
+    }
+    if ($suffix === BlockLogger::TABLE) {
+      $sync = array_column($columns, null, 'Field')['synced_at'];
+      if (($sync['Null'] ?? '') !== 'YES' || ($sync['Default'] ?? null) !== null) {
+        throw new \RuntimeException('Grey Rock migration requires nullable synchronisation times.');
+      }
+    }
+    $indexes = $wpdb->get_results($wpdb->prepare('SHOW INDEX FROM %i', $table), ARRAY_A);
+    if ($wpdb->last_error !== '' || !is_array($indexes)) {
+      throw new \RuntimeException('Grey Rock migration could not read indexes.');
+    }
+    $unique = [];
+    foreach ($indexes as $row) {
+      if ((int) $row['Non_unique'] === 0) {
+        $unique[$row['Key_name']][(int) $row['Seq_in_index']] =
+          $row['Sub_part'] === null ? $row['Column_name'] : null;
+      }
+    }
+    foreach ($keys as $name => $expected) {
+      $actual = $unique[$name] ?? [];
+      ksort($actual);
+      if (array_values($actual) !== $expected) {
+        throw new \RuntimeException('Grey Rock migration could not verify a unique key.');
+      }
+    }
   }
 
   private static function has_existing_configuration(

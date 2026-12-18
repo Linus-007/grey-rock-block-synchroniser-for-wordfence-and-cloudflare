@@ -25,6 +25,11 @@ final class Reporter {
   public const LINKS = 'wpcf_abuse_links';
   public const STATE = 'wpcf_abuse_state';
 
+  private const PAGE_SIZE = 500;
+  private const MAX_PAGES = 24;
+  private const IMMEDIATE_REQUESTS = 10;
+  private const IMMEDIATE_SECONDS = 20;
+
   private static array $deferred = [];
 
   public static function defer(Client $client, array $options, string $list_id, array $entries): void {
@@ -254,7 +259,10 @@ final class Reporter {
   }
 
   public static function daily(): void {
-    try { self::drain(Config::get_effective_options(), true); } catch (\Throwable) {}
+    try { self::drain(Config::get_effective_options(), true); }
+    catch (\Throwable) {
+      error_log('Grey Rock AbuseIPDB daily reporting failed. Check the reporting queue and worker status.');
+    }
   }
 
   /** Read current configuration for each originating site before draining. */
@@ -385,44 +393,99 @@ final class Reporter {
 
   public static function drain(array $options, bool $daily, ?Client $seed = null): void {
     if (empty($options['abuseipdb_enabled']) || empty($options['abuseipdb_api_key'])) { return; }
-    // Reconcile accepted incidents independently of API availability.
-    self::reconcile_duplicates($options);
+    // A standalone daily callback has no Cloudflare lease. Protect the local
+    // reconciliation, then release before taking any destination leases.
+    $lease = new DestinationLease('abuseipdb-reporting');
+    $lease->acquire();
+    try {
+      self::reconcile_duplicates($options);
+    } finally {
+      $lease->release();
+    }
     if (($options['abuseipdb_mode'] ?? '') === 'bulk' && !$daily) { return; }
     [$allowed, $clients] = self::confirmations($options, $seed);
     if ($allowed === []) { return; }
-    // Each attempt obtains its own fenced claim; quota responses stop work.
-    while (true) {
-      if (!self::drain_once($options, $allowed)) { return; }
+    self::dispatch($options, $allowed);
+  }
+
+  private static function dispatch(array $options, array $allowed): void {
+    $bulk = ($options['abuseipdb_mode'] ?? 'immediate') === 'bulk';
+    $deadline = $bulk ? null : hrtime(true) + self::IMMEDIATE_SECONDS * 1000000000;
+    for ($attempt = 0; $attempt < self::IMMEDIATE_REQUESTS; $attempt++) {
+      if ($deadline !== null && hrtime(true) >= $deadline) { return; }
+      if (!self::drain_once($options, $allowed, $deadline)) { return; }
     }
   }
 
-  private static function drain_once(array $options, array $allowed): bool {
+  private static function drain_once(array $options, array $allowed, ?float $deadline = null): bool {
     $bulk = ($options['abuseipdb_mode'] ?? 'immediate') === 'bulk';
     $lease = new DestinationLease('abuseipdb-reporting');
     $lease->acquire();
     try {
       global $wpdb;
       [$reports] = self::tables();
+      $auth_key = self::scope($options) . ':auth';
       $state_key = self::scope($options) . ($bulk ? ':bulk' : ':individual');
-      $rows = AtomicFence::run(static function () use ($reports, $options, $bulk, $state_key, $allowed): array {
+      $rows = AtomicFence::run(static function () use ($reports, $options, $bulk, $state_key, $auth_key, $allowed, $deadline): array {
         global $wpdb;
         $now = time();
-        $wpdb->query($wpdb->prepare("UPDATE {$reports} SET status='expired',comment='' WHERE status IN ('pending','uncertain') AND evidence_at<=%d", $now - 30 * DAY_IN_SECONDS));
+        $expired = $wpdb->query($wpdb->prepare("UPDATE {$reports} SET status='expired',comment='' WHERE status IN ('pending','uncertain') AND evidence_at<=%d LIMIT %d", $now - 30 * DAY_IN_SECONDS, self::PAGE_SIZE));
+        if ($expired === false || ($wpdb->last_error ?? '') !== '') { throw new \RuntimeException('Reporting expiry maintenance failed.'); }
         $state = self::read_state($state_key);
+        if ((int) (self::read_state($auth_key)['retry_at'] ?? 0) > $now) { return []; }
         if ((int) ($state['retry_at'] ?? 0) > $now || ($bulk && (int) ($state['attempt_at'] ?? 0) > $now - DAY_IN_SECONDS)) { return []; }
-        $candidates = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$reports} WHERE api_scope=%s AND network_id=%d AND status='pending' AND retry_at<=%d ORDER BY evidence_at,incident LIMIT 9999", self::scope($options), get_current_network_id(), $now), ARRAY_A);
+        // Cursor state must never move a different network or mode past its own queue.
+        $network = get_current_network_id();
+        $cursor_key = 'scan:' . hash('sha256', $state_key . ':' . $network);
+        $cursor = self::read_state($cursor_key);
+        $original = $cursor;
+        $wrap = (bool) $cursor;
         $selected = []; $ips = [];
-        foreach ($candidates as $row) {
-          // Configuration signature stored alongside destination confirmation.
-          if (!isset($allowed[(int) $row['site_id']]) || $row['configuration'] !== $allowed[(int) $row['site_id']]['configuration']
-            || $row['destination'] !== $allowed[(int) $row['site_id']]['destination']
-            || !isset($allowed[(int) $row['site_id']]['members'][$row['ip']]) || isset($ips[$row['ip']])) { continue; }
-          $cooldown = self::read_state('ip:' . hash('sha256', $row['ip']));
-          if ((int) ($cooldown['until'] ?? 0) > $now) { continue; }
-          $ips[$row['ip']] = true;
-          $selected[] = $row;
-          if (!$bulk) { break; }
+        for ($page = 0; $page < self::MAX_PAGES; $page++) {
+          if ($deadline !== null && hrtime(true) >= $deadline) { break; }
+          $args = [self::scope($options), $network, $now, $now - 30 * DAY_IN_SECONDS];
+          $after = '';
+          if ($cursor) {
+            $after = ' AND (evidence_at > %d OR (evidence_at = %d AND incident > %s))';
+            array_push($args, $cursor['at'], $cursor['at'], $cursor['id']);
+          }
+          $args[] = self::PAGE_SIZE;
+          $candidates = $wpdb->get_results($wpdb->prepare(
+            "SELECT * FROM {$reports} WHERE api_scope=%s AND network_id=%d AND status='pending' AND retry_at<=%d AND evidence_at>%d{$after} ORDER BY evidence_at,incident LIMIT %d",
+            ...$args
+          ), ARRAY_A);
+          if (!is_array($candidates) || ($wpdb->last_error ?? '') !== '') {
+            throw new \RuntimeException('Reporting queue read failed.');
+          }
+          $previous = $cursor;
+          foreach ($candidates as $row) {
+            $site = (int) $row['site_id'];
+            if (!isset($allowed[$site]) || $row['configuration'] !== $allowed[$site]['configuration']
+              || $row['destination'] !== $allowed[$site]['destination']
+              || !isset($allowed[$site]['members'][$row['ip']]) || isset($ips[$row['ip']])) { continue; }
+            $ips[$row['ip']] = true;
+            $cooldown = self::read_state('ip:' . hash('sha256', $row['ip']));
+            if ((int) ($cooldown['until'] ?? 0) > $now) { continue; }
+            // Never claim an incident after the immediate dispatch budget expires.
+            if ($deadline !== null && hrtime(true) >= $deadline) { break 2; }
+            $selected[] = $row;
+            if (!$bulk || count($selected) === 9999) {
+              $cursor = ['at' => (int) $row['evidence_at'], 'id' => (string) $row['incident']];
+              break 2;
+            }
+          }
+          if (count($candidates) < self::PAGE_SIZE) {
+            // Wrap once so new or newly eligible older rows are not delayed.
+            $cursor = [];
+            if (!$wrap || $page + 1 >= self::MAX_PAGES) { break; }
+            $wrap = false;
+            continue;
+          }
+          $last = end($candidates);
+          $cursor = ['at' => (int) $last['evidence_at'], 'id' => (string) $last['incident']];
+          if ($cursor === $previous) { throw new \RuntimeException('Reporting queue did not advance.'); }
         }
+        if ($cursor !== $original) { self::write_state($cursor_key, $cursor); }
         if ($selected === []) { return []; }
         $state['attempt_at'] = $now;
         self::write_state($state_key, $state);
@@ -436,7 +499,7 @@ final class Reporter {
       $lease->assert_live();
       $response = self::request($options, $rows, $bulk);
       $lease->assert_live();
-      $continue = AtomicFence::run(static function () use ($response, $rows, $bulk, $state_key, $reports): array {
+      $continue = AtomicFence::run(static function () use ($response, $rows, $bulk, $state_key, $auth_key, $reports): array {
         global $wpdb;
         $state = self::read_state($state_key);
         if (!is_wp_error($response)) { $state = array_merge($state, self::response_limits($response)); }
@@ -444,7 +507,11 @@ final class Reporter {
         $body = is_wp_error($response) ? null : json_decode(wp_remote_retrieve_body($response), true);
         if (!is_wp_error($response) && self::retry_after($response) > time()) { $state['retry_at'] = max((int) ($state['retry_at'] ?? 0), self::retry_after($response)); }
         $statuses = array_fill(0, count($rows), 'uncertain');
-        if ($code === 429) {
+        if (in_array($code, [401, 403], true)) {
+          // Credential rejection applies to the whole request, not the evidence.
+          $state['retry_at'] = max(time() + 900, (int) ($state['retry_at'] ?? 0));
+          $statuses = array_fill(0, count($rows), 'pending');
+        } elseif ($code === 429) {
           $state['retry_at'] = max(time() + 900, (int) ($state['reset'] ?? 0), self::retry_after($response));
           $statuses = array_fill(0, count($rows), 'pending');
         } elseif ($code >= 400 && $code < 500) {
@@ -454,13 +521,16 @@ final class Reporter {
           elseif ($bulk) { $statuses = self::bulk_statuses($rows, $body['data']); }
         }
         if (($state['remaining'] ?? null) === 0 && (int) ($state['reset'] ?? 0) > time()) { $state['retry_at'] = max((int) ($state['retry_at'] ?? 0), (int) $state['reset']); }
+        if (in_array($code, [401, 403], true)) {
+          self::write_state($auth_key, ['retry_at' => $state['retry_at']]);
+        }
         self::write_state($state_key, $state);
         foreach ($rows as $index => $row) {
           self::write_state('ip:' . hash('sha256', $row['ip']), ['until' => time() + 900]);
           $wpdb->query($wpdb->prepare("UPDATE {$reports} SET status=%s,accepted_at=%d,retry_at=%d WHERE incident=%s AND status='uncertain'",
             $statuses[$index], $statuses[$index] === 'accepted' ? time() : 0, (int) ($state['retry_at'] ?? 0), $row['incident']));
         }
-        return ['continue' => !in_array('uncertain', $statuses, true) && $code !== 429];
+        return ['continue' => !in_array('uncertain', $statuses, true) && !in_array($code, [401, 403, 429], true)];
       }, self::tables());
       return !$bulk && $continue['continue'];
     } finally { $lease->release(); }
