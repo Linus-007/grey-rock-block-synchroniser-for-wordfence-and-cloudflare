@@ -27,13 +27,12 @@ Consequently, the documented exploitation conditions do not
 apply to the reviewed plugin code, and no plugin runtime impact
 has been identified.
 
-This determination does not certify the hosting PHP runtime,
-WordPress, Wordfence, other plugins or dependencies. It does
-not assert that the underlying PHP vulnerability has been patched.
+PHP has fixed CVE-2026-115560 upstream. Grey Rock retains the original
+assessment and approval for audit purposes. The release process no longer
+uses that exception. Administrators should check their installed PHP build
+with their hosting provider.
 
-The existing approved exception, source fingerprints, approval
-history, mitigation requirements and unrelated security gates
-remain unchanged.
+See [the runtime policy](docs/task15-security-support.md) for the PHP versions covered by release checks.
 
 The authoritative assessment and approval record are retained
 under `security/cve-2026-115560-exception.json` and

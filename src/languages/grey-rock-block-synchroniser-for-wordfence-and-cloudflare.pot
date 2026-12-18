@@ -2,41 +2,45 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Grey Rock Block Synchroniser for Wordfence and Cloudflare 1.3.8\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/src\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-26T17:56:33+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-18T14:56:47+00:00\n"
+"Project-Id-Version: Grey Rock Block Synchroniser for Wordfence and Cloudflare 1.3.24\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/grey-rock-block-synchroniser-for-wordfence-and-cloudflare/\n"
 "X-Domain: grey-rock-block-synchroniser-for-wordfence-and-cloudflare\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: grey-rock-block-synchroniser-for-wordfence-and-cloudflare.php
+#: grey-rock-block-synchroniser-for-wordfence-and-cloudflare.php:3
 msgid "Grey Rock Block Synchroniser for Wordfence and Cloudflare"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: grey-rock-block-synchroniser-for-wordfence-and-cloudflare.php
+#: grey-rock-block-synchroniser-for-wordfence-and-cloudflare.php:4
 msgid "https://github.com/Linus-007/grey-rock-block-synchroniser-for-wordfence-and-cloudflare"
 msgstr ""
 
 #. Description of the plugin
-#: grey-rock-block-synchroniser-for-wordfence-and-cloudflare.php
+#: grey-rock-block-synchroniser-for-wordfence-and-cloudflare.php:5
 msgid "Synchronises current and historical Wordfence firewall blocks with Cloudflare Zone Access Rules or an account-level IP list."
 msgstr ""
 
 #. Author of the plugin
-#: grey-rock-block-synchroniser-for-wordfence-and-cloudflare.php
+#: grey-rock-block-synchroniser-for-wordfence-and-cloudflare.php:10
 msgid "Greyscale Zone"
 msgstr ""
 
 #. Author URI of the plugin
-#: grey-rock-block-synchroniser-for-wordfence-and-cloudflare.php
+#: grey-rock-block-synchroniser-for-wordfence-and-cloudflare.php:11
 msgid "https://greyscale.zone/"
+msgstr ""
+
+#: grey-rock-block-synchroniser-for-wordfence-and-cloudflare.php:56
+msgid "Grey Rock requires a stable WordPress release, version 7.0 or later."
 msgstr ""
 
 #: includes/Admin/Fields.php:74
@@ -79,381 +83,404 @@ msgstr ""
 msgid "Required for Zone Access Rules mode"
 msgstr ""
 
-#: includes/Admin/Fields.php:125
+#: includes/Admin/Fields.php:124
+msgid "AbuseIPDB reporting (optional)"
+msgstr ""
+
+#: includes/Admin/Fields.php:132
+msgid "Leave blank to retain the stored key. A site override requires its own key."
+msgstr ""
+
+#: includes/Admin/Fields.php:138
+msgid "Only confirmed Cloudflare members with explicit Wordfence evidence qualify. SQL injection: 16; excessive login failures: 18; malicious user-agents and abusive crawlers: 19; explicit exploitation or vulnerability probing: 21; explicit web spam: 10; blog/comment spam: 12. Generic WAF blocks, 404s, country policies, missing and ambiguous reasons are never reported. Historical reports require the original rule description. Manual reporting defaults off and requires a meaningful attack reason. Cloudflare blocking does not require an AbuseIPDB reason."
+msgstr ""
+
+#: includes/Admin/Fields.php:139
+msgid "Only IP, category, evidence timestamp and a fixed description are sent. Pending evidence expires after 30 days. Daily bulk makes at most one attempt per key in 24 hours; up to 9,999 distinct IPs. Uncertain submissions are not automatically replayed. Changing modes does not clear deduplication. You are responsible for your API allowance."
+msgstr ""
+
+#: includes/Admin/Fields.php:156
 msgid "Site-specific settings"
 msgstr ""
 
-#: includes/Admin/Fields.php:134
+#: includes/Admin/Fields.php:165
 msgid "Allow individual sites to use their own Cloudflare configuration."
 msgstr ""
 
-#: includes/Admin/Fields.php:148
+#: includes/Admin/Fields.php:179
 msgid "Configuration source"
 msgstr ""
 
-#: includes/Admin/Fields.php:157
+#: includes/Admin/Fields.php:188
 msgid "Network Admin requires this site to use the network configuration."
 msgstr ""
 
-#: includes/Admin/Fields.php:169
+#: includes/Admin/Fields.php:200
 msgid "Use the Network Admin configuration"
 msgstr ""
 
-#: includes/Admin/Fields.php:178
+#: includes/Admin/Fields.php:209
 msgid "Use a site-specific configuration"
 msgstr ""
 
-#: includes/Admin/Fields.php:185
+#: includes/Admin/Fields.php:216
 msgid "Save after changing the source. Site-specific fields become editable when this site uses its own configuration."
 msgstr ""
 
-#: includes/Admin/Fields.php:199
+#: includes/Admin/Fields.php:230
 msgid "Cloudflare Mode"
 msgstr ""
 
-#: includes/Admin/Fields.php:212
+#: includes/Admin/Fields.php:243
 msgid "Zone Access Rules"
 msgstr ""
 
-#: includes/Admin/Fields.php:214
+#: includes/Admin/Fields.php:245
 msgid "Account IP List"
 msgstr ""
 
-#: includes/Admin/Fields.php:218
+#: includes/Admin/Fields.php:249
 msgid "Zone Access Rules applies blocks to one zone. Account IP List stores addresses in a shared Cloudflare account list."
 msgstr ""
 
-#: includes/Admin/Fields.php:253
+#: includes/Admin/Fields.php:282
+msgid "Network token is private. Use a dedicated token for a site override."
+msgstr ""
+
+#: includes/Admin/Fields.php:300
 msgid "Zone Access Rules mode needs Zone → Firewall Services: Edit and Zone → Zone: Read. Account IP List mode needs Account → Account Filter Lists: Edit. DNS editing permission is not required."
 msgstr ""
 
-#: includes/Admin/Fields.php:257
+#: includes/Admin/Fields.php:304
 msgid "Find this on the Cloudflare zone Overview page. This is an identifier, not the domain name."
 msgstr ""
 
-#: includes/Admin/Fields.php:261
+#: includes/Admin/Fields.php:308
 msgid "Use the Account ID for the Cloudflare account that owns the IP list."
 msgstr ""
 
-#: includes/Admin/Fields.php:265
+#: includes/Admin/Fields.php:312
 msgid "Enter the visible Cloudflare list name without the dollar sign. The plugin finds the hidden internal List ID automatically. Cloudflare Free accounts permit one custom list, so the recommended name is wordfence_hot_blocklist. Use it in a Cloudflare Custom Rule as: ip.src in $wordfence_hot_blocklist."
 msgstr ""
 
-#: includes/Admin/Fields.php:286
+#: includes/Admin/Fields.php:333
 msgid "DDNS domain"
 msgstr ""
 
-#: includes/Admin/Fields.php:306
+#: includes/Admin/Fields.php:353
 msgid "Enter a hostname only, such as admin.example.com. The hostname must resolve directly to the administrator’s public address. If Cloudflare hosts the record, set the dedicated DDNS hostname to DNS only; do not use a proxied hostname. Do not enter a URL, path or port. Grey Rock does not create or update DDNS records and does not need DNS editing permission."
 msgstr ""
 
-#: includes/Admin/Fields.php:313
+#: includes/Admin/Fields.php:360
 msgid "Resolved addresses:"
 msgstr ""
 
-#: includes/Admin/Fields.php:330
+#: includes/Admin/Fields.php:377
 msgid "No successful public-address lookup is stored."
 msgstr ""
 
-#: includes/Admin/Fields.php:347
+#: includes/Admin/Fields.php:394
 msgid "Last successful lookup:"
 msgstr ""
 
-#: includes/Admin/Fields.php:363
+#: includes/Admin/Fields.php:410
 msgid "The latest lookup failed. The last successful addresses remain available for up to 24 hours."
 msgstr ""
 
-#: includes/Admin/Fields.php:379
+#: includes/Admin/Fields.php:426
 msgid "Save settings and resolve now"
 msgstr ""
 
-#: includes/Admin/Fields.php:391
+#: includes/Admin/Fields.php:438
 msgid "Administrator allow list"
 msgstr ""
 
-#: includes/Admin/Fields.php:406
+#: includes/Admin/Fields.php:453
 msgid "Exclude the currently resolved public addresses from future Grey Rock block synchronization."
 msgstr ""
 
-#: includes/Admin/Fields.php:413
+#: includes/Admin/Fields.php:460
 msgid "This creates a local Grey Rock allow-list entry. At the next synchronisation, Grey Rock automatically removes the resolved addresses from its configured Cloudflare block destination and clears the related local synchronisation records. No separate Cloudflare allow rule or list is created."
 msgstr ""
 
-#: includes/Admin/Fields.php:420
+#: includes/Admin/Fields.php:467
 msgid "IPv4 and IPv6 addresses are stored exactly as resolved and are never widened to a network range."
 msgstr ""
 
-#: includes/Admin/Fields.php:434
+#: includes/Admin/Fields.php:481
 msgid "Historical WAF lookback"
 msgstr ""
 
-#: includes/Admin/Fields.php:453
+#: includes/Admin/Fields.php:500
 msgid "1 hour"
 msgstr ""
 
-#: includes/Admin/Fields.php:455
+#: includes/Admin/Fields.php:502
 msgid "3 hours"
 msgstr ""
 
-#: includes/Admin/Fields.php:457
+#: includes/Admin/Fields.php:504
 msgid "6 hours"
 msgstr ""
 
-#: includes/Admin/Fields.php:459
+#: includes/Admin/Fields.php:506
 msgid "12 hours"
 msgstr ""
 
-#: includes/Admin/Fields.php:461
+#: includes/Admin/Fields.php:508
 msgid "24 hours"
 msgstr ""
 
-#: includes/Admin/Fields.php:465
+#: includes/Admin/Fields.php:512
 msgid "Also import Wordfence Live Traffic events recorded as blocked:waf during this period."
 msgstr ""
 
-#: includes/Admin/Fields.php:479
+#: includes/Admin/Fields.php:526
 msgid "Historical block threshold"
 msgstr ""
 
-#: includes/Admin/Fields.php:495
+#: includes/Admin/Fields.php:542
 msgid "Minimum blocked:waf events required from one IP address during the lookback period. Whole numbers from 1 through 100 are accepted."
 msgstr ""
 
-#: includes/Admin/Fields.php:509
+#: includes/Admin/Fields.php:556
 msgid "Cloudflare-authoritative cleanup"
 msgstr ""
 
-#: includes/Admin/Fields.php:523
+#: includes/Admin/Fields.php:570
 msgid "Remove Grey Rock records when absent from Cloudflare"
 msgstr ""
 
-#: includes/Admin/Fields.php:530
+#: includes/Admin/Fields.php:577
 msgid "In Account IP List mode, Grey Rock removes stale local synchronization records only after successful evaluation confirms that their addresses remain absent from the configured Cloudflare list. New qualifying Wordfence attacks can synchronize them again."
 msgstr ""
 
-#: includes/Admin/Fields.php:544
+#: includes/Admin/Fields.php:591
 msgid "Scheduling method"
 msgstr ""
 
-#: includes/Admin/Fields.php:559
+#: includes/Admin/Fields.php:606
 msgid "WordPress WP-Cron"
 msgstr ""
 
-#: includes/Admin/Fields.php:563
+#: includes/Admin/Fields.php:610
 msgid "External scheduler"
 msgstr ""
 
-#: includes/Admin/Fields.php:567
+#: includes/Admin/Fields.php:614
 msgid "Manual synchronization only"
 msgstr ""
 
-#: includes/Admin/Fields.php:589
+#: includes/Admin/Fields.php:636
 msgid "WP-Cron schedules synchronization inside WordPress and may run late on a quiet site. External scheduler disables the plugin synchronization cron and expects the following command to check whether synchronization is due:"
 msgstr ""
 
-#: includes/Admin/Fields.php:600
+#: includes/Admin/Fields.php:647
 msgid "Manual synchronization only disables automatic synchronization. Manual buttons and the --force command remain available. Hourly cleanup maintenance continues in every mode."
 msgstr ""
 
-#: includes/Admin/Fields.php:614
+#: includes/Admin/Fields.php:661
 msgid "Sync Interval"
 msgstr ""
 
-#: includes/Admin/Fields.php:632
+#: includes/Admin/Fields.php:679
 msgid "Every minute"
 msgstr ""
 
-#: includes/Admin/Fields.php:634
+#: includes/Admin/Fields.php:681
 msgid "Every 5 minutes"
 msgstr ""
 
-#: includes/Admin/Fields.php:636
+#: includes/Admin/Fields.php:683
 msgid "Every 15 minutes"
 msgstr ""
 
-#: includes/Admin/Fields.php:638
+#: includes/Admin/Fields.php:685
 msgid "Every hour"
 msgstr ""
 
-#: includes/Admin/Fields.php:642
+#: includes/Admin/Fields.php:689
 msgid "This interval is the synchronization policy. An external scheduler may check every minute; Grey Rock runs only when the selected interval has elapsed. A scheduler that checks less often becomes the limiting interval."
 msgstr ""
 
-#: includes/Admin/Fields.php:692
+#: includes/Admin/Fields.php:741
 msgid "Network firewall settings saved."
 msgstr ""
 
-#: includes/Admin/Fields.php:709
+#: includes/Admin/Fields.php:758
 msgid "Site firewall settings saved."
 msgstr ""
 
-#: includes/Admin/Fields.php:741
+#: includes/Admin/Fields.php:790
 msgid "Cloudflare configuration validated successfully."
 msgstr ""
 
-#: includes/Admin/Fields.php:747
+#: includes/Admin/Fields.php:796
 msgid "Cloudflare configuration validation failed."
 msgstr ""
 
-#: includes/Admin/Fields.php:771
-#: includes/Admin/Fields.php:900
+#: includes/Admin/Fields.php:820
+#: includes/Admin/Fields.php:949
 msgid "Enter a public IPv4 or IPv6 address."
 msgstr ""
 
-#: includes/Admin/Fields.php:798
-#: includes/Admin/Fields.php:960
-#: includes/Admin/Fields.php:1426
+#: includes/Admin/Fields.php:847
+#: includes/Admin/Fields.php:1009
+#: includes/Admin/Fields.php:1477
 msgid "The Cloudflare account list could not be resolved."
 msgstr ""
 
-#: includes/Admin/Fields.php:816
+#: includes/Admin/Fields.php:865
 msgid "The test IP address already exists in the Cloudflare account list. It was not modified."
 msgstr ""
 
-#: includes/Admin/Fields.php:850
+#: includes/Admin/Fields.php:899
 msgid "The test block was created and removed successfully."
 msgstr ""
 
-#: includes/Admin/Fields.php:856
+#: includes/Admin/Fields.php:905
 msgid "The test block could not be created or removed."
 msgstr ""
 
-#: includes/Admin/Fields.php:885
+#: includes/Admin/Fields.php:934
 msgid "Manual account-list management is available only in Account IP List mode."
 msgstr ""
 
-#: includes/Admin/Fields.php:914
+#: includes/Admin/Fields.php:963
 msgid "Select a valid list operation."
 msgstr ""
 
-#: includes/Admin/Fields.php:930
+#: includes/Admin/Fields.php:979
 msgid "Enter a reason before adding the IP address."
 msgstr ""
 
-#: includes/Admin/Fields.php:987
+#: includes/Admin/Fields.php:1036
 msgid "The IP address already exists in Cloudflare, but Grey Rock could not record manual ownership safely."
 msgstr ""
 
 #. translators: 1: IP address, 2: Cloudflare list name.
-#: includes/Admin/Fields.php:999
+#: includes/Admin/Fields.php:1049
 #, php-format
 msgid "IP address %1$s already exists in Cloudflare list %2$s and is now recorded as a manual Grey Rock block."
 msgstr ""
 
-#: includes/Admin/Fields.php:1026
+#: includes/Admin/Fields.php:1076
 msgid "Cloudflare added the address, but Grey Rock could not record manual ownership safely."
 msgstr ""
 
 #. translators: 1: IP address, 2: Cloudflare list name.
-#: includes/Admin/Fields.php:1035
+#: includes/Admin/Fields.php:1086
 #, php-format
 msgid "IP address %1$s was added to Cloudflare list %2$s."
 msgstr ""
 
-#: includes/Admin/Fields.php:1044
+#: includes/Admin/Fields.php:1095
 msgid "The IP address could not be added to the Cloudflare list."
 msgstr ""
 
 #. translators: 1: IP address, 2: Cloudflare list name.
-#: includes/Admin/Fields.php:1058
+#: includes/Admin/Fields.php:1109
 #, php-format
 msgid "IP address %1$s was removed from Cloudflare list %2$s."
 msgstr ""
 
-#: includes/Admin/Fields.php:1066
+#: includes/Admin/Fields.php:1117
 msgid "The IP address could not be removed from the Cloudflare list."
 msgstr ""
 
-#: includes/Admin/Fields.php:1075
+#: includes/Admin/Fields.php:1126
 msgid "Cloudflare removed the address, but Grey Rock could not safely record the local evidence reset."
 msgstr ""
 
-#: includes/Admin/Fields.php:1157
+#: includes/Admin/Fields.php:1208
 msgid "No sites currently inherit the Network Admin configuration."
 msgstr ""
 
 #. translators: 1: successful site count, 2: failed sites
-#: includes/Admin/Fields.php:1181
+#: includes/Admin/Fields.php:1232
 #, php-format
 msgid "Network synchronization completed for %1$d site(s). Failures: %2$s"
 msgstr ""
 
 #. translators: 1: number of safe purges, 2: error.
-#: includes/Admin/Fields.php:1200
+#: includes/Admin/Fields.php:1251
 #, php-format
 msgid "Network reconciliation stopped after %1$d completed purge(s): %2$s"
 msgstr ""
 
 #. translators: %d: number of synchronized sites
-#: includes/Admin/Fields.php:1215
+#: includes/Admin/Fields.php:1266
 #, php-format
 msgid "Network synchronization completed successfully for %d site(s)."
 msgstr ""
 
-#: includes/Admin/Fields.php:1238
+#: includes/Admin/Fields.php:1289
 msgid "Synchronization completed successfully."
 msgstr ""
 
-#: includes/Admin/Fields.php:1245
+#: includes/Admin/Fields.php:1296
 #: includes/Services/NetworkSynchronizer.php:82
 msgid "Synchronization failed."
 msgstr ""
 
-#: includes/Admin/Fields.php:1262
+#: includes/Admin/Fields.php:1313
 msgid "Cleanup is unavailable while this site inherits a shared Network Admin configuration."
 msgstr ""
 
 #. translators: %d: number of cleaned IP addresses.
-#: includes/Admin/Fields.php:1277
+#: includes/Admin/Fields.php:1328
 #, php-format
 msgid "Cleanup completed for %d address(es)."
 msgstr ""
 
 #. translators: 1: number of completed removals, 2: error.
-#: includes/Admin/Fields.php:1282
+#: includes/Admin/Fields.php:1333
 #, php-format
 msgid "Cleanup stopped after %1$d completed removal(s): %2$s"
 msgstr ""
 
-#: includes/Admin/Fields.php:1301
+#: includes/Admin/Fields.php:1352
 msgid "Reconciliation is unavailable while this site inherits a shared Network Admin configuration."
 msgstr ""
 
 #. translators: 1: completed purge count, 2: error.
-#: includes/Admin/Fields.php:1323
+#: includes/Admin/Fields.php:1374
 #, php-format
 msgid "Reconciliation stopped after %1$d completed purge(s): %2$s"
 msgstr ""
 
-#: includes/Admin/Fields.php:1342
+#: includes/Admin/Fields.php:1393
 msgid "Reconciliation did not produce a complete result."
 msgstr ""
 
-#: includes/Admin/Fields.php:1398
-#: includes/Cloudflare/Client.php:871
-#: includes/Cloudflare/Client.php:923
+#: includes/Admin/Fields.php:1449
+#: includes/Cloudflare/Client.php:905
 msgid "Invalid or non-public IP address."
 msgstr ""
 
-#: includes/Admin/Fields.php:1456
+#: includes/Admin/Fields.php:1507
 msgid "Cloudflare blocked the address, but Grey Rock could not record manual ownership safely."
 msgstr ""
 
-#: includes/Admin/Fields.php:1467
+#: includes/Admin/Fields.php:1517
+msgid "Cloudflare blocked the address, but Grey Rock could not record the local synchronization state."
+msgstr ""
+
+#: includes/Admin/Fields.php:1527
 msgid "IP address blocked successfully."
 msgstr ""
 
-#: includes/Admin/Fields.php:1475
+#: includes/Admin/Fields.php:1535
 msgid "The IP address could not be blocked."
 msgstr ""
 
-#: includes/Admin/Fields.php:1538
-#: includes/Admin/Settings.php:723
+#: includes/Admin/Fields.php:1598
+#: includes/Admin/Settings.php:771
 msgid "You do not have permission to administer network firewall settings."
 msgstr ""
 
-#: includes/Admin/Fields.php:1549
-#: includes/Admin/Settings.php:732
+#: includes/Admin/Fields.php:1609
+#: includes/Admin/Settings.php:780
 msgid "You do not have permission to administer firewall settings."
 msgstr ""
 
@@ -465,60 +492,70 @@ msgstr ""
 msgid "Synchronisation Records"
 msgstr ""
 
-#: includes/Admin/LogTable.php:128
-#: includes/Admin/LogTable.php:161
-#: includes/Admin/Settings.php:430
-#: includes/Admin/Settings.php:511
-#: includes/Admin/Settings.php:1560
+#: includes/Admin/LogTable.php:129
+#: includes/Admin/LogTable.php:165
+#: includes/Admin/Settings.php:470
+#: includes/Admin/Settings.php:551
+#: includes/Admin/Settings.php:1613
 msgid "IP Address"
 msgstr ""
 
-#: includes/Admin/LogTable.php:129
-#: includes/Admin/Settings.php:512
-#: includes/Admin/Settings.php:1141
-#: includes/Admin/Settings.php:1570
+#: includes/Admin/LogTable.php:130
+#: includes/Admin/Settings.php:552
+#: includes/Admin/Settings.php:1194
+#: includes/Admin/Settings.php:1623
 msgid "Reason"
 msgstr ""
 
-#: includes/Admin/LogTable.php:130
-#: includes/Admin/Settings.php:513
+#: includes/Admin/LogTable.php:131
+#: includes/Admin/Settings.php:553
+msgid "Events"
+msgstr ""
+
+#: includes/Admin/LogTable.php:132
+#: includes/Admin/Settings.php:554
+msgid "Reported"
+msgstr ""
+
+#: includes/Admin/LogTable.php:133
+#: includes/Admin/Settings.php:555
 msgid "Recorded"
 msgstr ""
 
-#: includes/Admin/LogTable.php:150
+#: includes/Admin/LogTable.php:154
 msgid "Filter by IP address"
 msgstr ""
 
-#: includes/Admin/LogTable.php:166
+#: includes/Admin/LogTable.php:170
 msgid "Filter by reason"
 msgstr ""
 
-#: includes/Admin/LogTable.php:177
-#: includes/Admin/Settings.php:437
+#: includes/Admin/LogTable.php:181
+#: includes/Admin/Settings.php:477
 msgid "Reason contains"
 msgstr ""
 
-#: includes/Admin/LogTable.php:182
-#: includes/Admin/Settings.php:442
+#: includes/Admin/LogTable.php:186
+#: includes/Admin/Settings.php:482
 msgid "From"
 msgstr ""
 
-#: includes/Admin/LogTable.php:197
-#: includes/Admin/Settings.php:457
+#: includes/Admin/LogTable.php:201
+#: includes/Admin/Settings.php:497
 msgid "To"
 msgstr ""
 
-#: includes/Admin/LogTable.php:212
-#: includes/Admin/Settings.php:472
+#: includes/Admin/LogTable.php:216
+#: includes/Admin/Settings.php:512
 msgid "Filter"
 msgstr ""
 
-#: includes/Admin/LogTable.php:224
-#: includes/Admin/Settings.php:484
+#: includes/Admin/LogTable.php:228
+#: includes/Admin/Settings.php:524
 msgid "Reset"
 msgstr ""
 
-#: includes/Admin/LogTable.php:240
+#: includes/Admin/LogTable.php:247
 msgid "No synchronisation records were found for this site."
 msgstr ""
 
@@ -572,424 +609,439 @@ msgstr ""
 
 #: includes/Admin/Settings.php:102
 #: includes/Admin/Settings.php:103
-#: includes/Admin/Settings.php:136
-#: includes/Admin/Settings.php:137
+#: includes/Admin/Settings.php:145
+#: includes/Admin/Settings.php:146
 msgid "Grey Rock Block Synchroniser"
 msgstr ""
 
 #: includes/Admin/Settings.php:113
 #: includes/Admin/Settings.php:114
-#: includes/Admin/Settings.php:147
-#: includes/Admin/Settings.php:148
-#: includes/Admin/Settings.php:361
-#: includes/Admin/Settings.php:615
+#: includes/Admin/Settings.php:156
+#: includes/Admin/Settings.php:157
+#: includes/Admin/Settings.php:404
+#: includes/Admin/Settings.php:666
 msgid "Synchronisation Log"
 msgstr ""
 
 #: includes/Admin/Settings.php:122
 #: includes/Admin/Settings.php:123
+#: includes/Admin/Settings.php:165
+#: includes/Admin/Settings.php:166
+#: includes/Admin/Settings.php:403
+#: includes/Admin/Settings.php:665
+msgid "Historical Audit"
+msgstr ""
+
+#: includes/Admin/Settings.php:131
+#: includes/Admin/Settings.php:132
 msgid "Manual IP Block"
 msgstr ""
 
-#: includes/Admin/Settings.php:183
+#: includes/Admin/Settings.php:175
+msgid "You do not have permission to view the audit history."
+msgstr ""
+
+#: includes/Admin/Settings.php:209
 msgid "You do not have permission to view the network synchronisation log."
 msgstr ""
 
-#: includes/Admin/Settings.php:370
+#: includes/Admin/Settings.php:410
 msgid "This page combines the most recent site-specific Grey Rock synchronisation records from across the multisite network."
 msgstr ""
 
-#: includes/Admin/Settings.php:391
+#: includes/Admin/Settings.php:431
 msgid "Filter by site"
 msgstr ""
 
-#: includes/Admin/Settings.php:404
+#: includes/Admin/Settings.php:444
 msgid "All sites"
 msgstr ""
 
-#: includes/Admin/Settings.php:497
+#: includes/Admin/Settings.php:537
 msgid "No synchronisation records were found."
 msgstr ""
 
-#: includes/Admin/Settings.php:510
+#: includes/Admin/Settings.php:550
 msgid "Site"
 msgstr ""
 
-#: includes/Admin/Settings.php:602
+#: includes/Admin/Settings.php:651
 msgid "Synchronisation logs are site-specific. Open Grey Rock Block Synchroniser within an individual site."
 msgstr ""
 
-#: includes/Admin/Settings.php:624
+#: includes/Admin/Settings.php:672
 msgid "This page shows synchronisation records for this site only, including when the site uses the Network Admin configuration."
 msgstr ""
 
-#: includes/Admin/Settings.php:749
+#: includes/Admin/Settings.php:797
 msgid "These settings are the network defaults. Individual sites may inherit them or use site-specific settings when overrides are permitted."
 msgstr ""
 
-#: includes/Admin/Settings.php:759
+#: includes/Admin/Settings.php:807
 msgid "This site inherits its Cloudflare configuration from Network Admin. Synchronization adds Wordfence blocks to the shared destination. Cleanup and reconciliation are unavailable because another site may still require the same Cloudflare entry."
 msgstr ""
 
-#: includes/Admin/Settings.php:779
+#: includes/Admin/Settings.php:817
+#: includes/Admin/Settings.php:819
+msgid "Support Greyscale Zone"
+msgstr ""
+
+#: includes/Admin/Settings.php:818
+msgid "Grey Rock Block Synchroniser is provided free of charge. If you find the plugin useful, your voluntary support is greatly appreciated and helps support ongoing development, maintenance and improvements."
+msgstr ""
+
+#: includes/Admin/Settings.php:832
 msgid "Save Settings"
 msgstr ""
 
-#: includes/Admin/Settings.php:795
+#: includes/Admin/Settings.php:848
 msgid "Cloudflare Tests"
 msgstr ""
 
-#: includes/Admin/Settings.php:804
+#: includes/Admin/Settings.php:857
 msgid "Validate Saved Cloudflare Configuration"
 msgstr ""
 
-#: includes/Admin/Settings.php:823
+#: includes/Admin/Settings.php:876
 msgid "Test IP address"
 msgstr ""
 
-#: includes/Admin/Settings.php:839
+#: includes/Admin/Settings.php:892
 msgid "The plugin will add this address to Cloudflare and immediately attempt to remove it."
 msgstr ""
 
-#: includes/Admin/Settings.php:849
+#: includes/Admin/Settings.php:902
 msgid "Run Test Block"
 msgstr ""
 
-#: includes/Admin/Settings.php:869
+#: includes/Admin/Settings.php:922
 msgid "Network Actions"
 msgstr ""
 
-#: includes/Admin/Settings.php:878
+#: includes/Admin/Settings.php:931
 msgid "Synchronize every site that currently inherits the Network Admin configuration. Sites using independent site-specific settings are not included."
 msgstr ""
 
-#: includes/Admin/Settings.php:906
+#: includes/Admin/Settings.php:959
 msgid "Synchronise Network Now"
 msgstr ""
 
-#: includes/Admin/Settings.php:931
+#: includes/Admin/Settings.php:984
 msgid "Never"
 msgstr ""
 
-#: includes/Admin/Settings.php:936
+#: includes/Admin/Settings.php:989
 msgid "Last Sync Time"
 msgstr ""
 
-#: includes/Admin/Settings.php:946
+#: includes/Admin/Settings.php:999
 msgid "Last Sync Status"
 msgstr ""
 
-#: includes/Admin/Settings.php:952
-#: includes/Cloudflare/Client.php:546
-#: includes/Cloudflare/Client.php:1582
-#: includes/Services/SyncScheduler.php:623
+#: includes/Admin/Settings.php:1005
+#: includes/Cloudflare/Client.php:581
+#: includes/Cloudflare/Client.php:1830
+#: includes/Services/SyncScheduler.php:677
 msgid "Unknown"
 msgstr ""
 
-#: includes/Admin/Settings.php:958
+#: includes/Admin/Settings.php:1011
 msgid "Last Sync Error"
 msgstr ""
 
-#: includes/Admin/Settings.php:963
+#: includes/Admin/Settings.php:1016
 msgid "Site Actions"
 msgstr ""
 
-#: includes/Admin/Settings.php:968
+#: includes/Admin/Settings.php:1021
 msgid "Sync Now"
 msgstr ""
 
-#: includes/Admin/Settings.php:976
+#: includes/Admin/Settings.php:1029
 msgid "Run Cleanup Now"
 msgstr ""
 
-#: includes/Admin/Settings.php:981
+#: includes/Admin/Settings.php:1034
 msgid "Run Reconciliation Now"
 msgstr ""
 
-#: includes/Admin/Settings.php:992
+#: includes/Admin/Settings.php:1045
 msgid "Reconciliation Results"
 msgstr ""
 
-#: includes/Admin/Settings.php:1000
-#: includes/Services/SyncScheduler.php:915
+#: includes/Admin/Settings.php:1053
+#: includes/Services/SyncScheduler.php:1042
 msgid "Reconciliation failed."
 msgstr ""
 
 #. translators: %d: number of records purged before an error.
-#: includes/Admin/Settings.php:1012
+#: includes/Admin/Settings.php:1065
 #, php-format
 msgid "Incomplete cleanup: %d local record(s) were safely purged before cleanup stopped."
 msgstr ""
 
-#: includes/Admin/Settings.php:1030
+#: includes/Admin/Settings.php:1083
 msgid "Reconciliation completed with no differences."
 msgstr ""
 
-#: includes/Admin/Settings.php:1037
+#: includes/Admin/Settings.php:1090
 msgid "Missing in Cloudflare"
 msgstr ""
 
-#: includes/Admin/Settings.php:1044
+#: includes/Admin/Settings.php:1097
 msgid "Orphaned in Cloudflare"
 msgstr ""
 
-#: includes/Admin/Settings.php:1052
+#: includes/Admin/Settings.php:1105
 msgid "Purged local records"
 msgstr ""
 
-#: includes/Admin/Settings.php:1075
+#: includes/Admin/Settings.php:1128
 msgid "Manual Account List Management"
 msgstr ""
 
-#: includes/Admin/Settings.php:1084
+#: includes/Admin/Settings.php:1137
 msgid "Add or remove an IPv4 or IPv6 address from the configured Cloudflare account list. Manually added addresses remain in the list until they are removed."
 msgstr ""
 
-#: includes/Admin/Settings.php:1118
+#: includes/Admin/Settings.php:1171
 msgid "IP address"
 msgstr ""
 
-#: includes/Admin/Settings.php:1162
+#: includes/Admin/Settings.php:1215
 msgid "Required when adding an address. The reason is stored with the Cloudflare list item. It is not required when removing an address."
 msgstr ""
 
-#: includes/Admin/Settings.php:1177
+#: includes/Admin/Settings.php:1230
 msgid "Add IP Address"
 msgstr ""
 
-#: includes/Admin/Settings.php:1191
+#: includes/Admin/Settings.php:1244
 msgid "Remove IP Address"
 msgstr ""
 
-#: includes/Admin/Settings.php:1221
+#: includes/Admin/Settings.php:1274
 msgid "Cloudflare Setup Guide"
 msgstr ""
 
-#: includes/Admin/Settings.php:1230
+#: includes/Admin/Settings.php:1283
 msgid "Account IP List mode is recommended for new installations and multisite networks. An Account IP List does not block traffic by itself, so the Custom Rule step is required. Complete every step before relying on synchronisation."
 msgstr ""
 
-#: includes/Admin/Settings.php:1241
+#: includes/Admin/Settings.php:1294
 msgid "Create the Cloudflare IP list."
 msgstr ""
 
-#: includes/Admin/Settings.php:1256
+#: includes/Admin/Settings.php:1309
 msgid "Create an IP list named wordfence_hot_blocklist. Use lowercase letters, numbers and underscores. Enter the list name in Grey Rock without a dollar sign."
 msgstr ""
 
-#: includes/Admin/Settings.php:1267
+#: includes/Admin/Settings.php:1320
 msgid "Create a restricted Cloudflare API token."
 msgstr ""
 
-#: includes/Admin/Settings.php:1276
+#: includes/Admin/Settings.php:1329
 msgid "Create a custom API token with Account → Account Filter Lists → Edit. Restrict the token to the account that owns the list. DNS editing permission and a Global API Key are not required."
 msgstr ""
 
-#: includes/Admin/Settings.php:1287
+#: includes/Admin/Settings.php:1340
 msgid "Copy the Cloudflare Account ID."
 msgstr ""
 
-#: includes/Admin/Settings.php:1296
+#: includes/Admin/Settings.php:1349
 msgid "Open the Cloudflare account or zone Overview page and copy the Account ID shown in the API section."
 msgstr ""
 
-#: includes/Admin/Settings.php:1307
+#: includes/Admin/Settings.php:1360
 msgid "Configure Grey Rock."
 msgstr ""
 
-#: includes/Admin/Settings.php:1316
+#: includes/Admin/Settings.php:1369
 msgid "Select Account IP List. Enter the API token, Account ID and List Name. Select the scheduling method, interval, historical lookback and event threshold, and then save the settings."
 msgstr ""
 
-#: includes/Admin/Settings.php:1327
+#: includes/Admin/Settings.php:1380
 msgid "Create the Cloudflare blocking rule."
 msgstr ""
 
-#: includes/Admin/Settings.php:1342
+#: includes/Admin/Settings.php:1395
 msgid "Create the rule in every Cloudflare zone that should use the list. Choose Block as the action and deploy the rule."
 msgstr ""
 
-#: includes/Admin/Settings.php:1355
+#: includes/Admin/Settings.php:1408
 msgid "The dollar sign is required in the Cloudflare rule expression but must not be entered in the Grey Rock List Name field."
 msgstr ""
 
-#: includes/Admin/Settings.php:1366
+#: includes/Admin/Settings.php:1419
 msgid "Validate and test the configuration."
 msgstr ""
 
-#: includes/Admin/Settings.php:1375
+#: includes/Admin/Settings.php:1428
 msgid "Select Validate Saved Cloudflare Configuration. Run Test Block with a safe public IP address that is not your current public address and is not already intentionally blocked."
 msgstr ""
 
-#: includes/Admin/Settings.php:1386
+#: includes/Admin/Settings.php:1439
 msgid "Run synchronisation and review the log."
 msgstr ""
 
-#: includes/Admin/Settings.php:1395
+#: includes/Admin/Settings.php:1448
 msgid "Select Sync Now or Synchronise Network Now. Site Admin shows only the current site records. Network Admin combines records from every site."
 msgstr ""
 
-#: includes/Admin/Settings.php:1406
+#: includes/Admin/Settings.php:1459
 msgid "Zone Access Rules alternative"
 msgstr ""
 
-#: includes/Admin/Settings.php:1415
+#: includes/Admin/Settings.php:1468
 msgid "For one Cloudflare zone, Zone Access Rules mode uses Zone → Firewall Services → Edit and Zone → Zone → Read. Enter the API token and Zone ID. This mode does not use an account list or a Custom Rule."
 msgstr ""
 
-#: includes/Admin/Settings.php:1429
+#: includes/Admin/Settings.php:1482
 msgid "Cloudflare list instructions"
 msgstr ""
 
-#: includes/Admin/Settings.php:1442
+#: includes/Admin/Settings.php:1495
 msgid "Cloudflare API token instructions"
 msgstr ""
 
-#: includes/Admin/Settings.php:1455
+#: includes/Admin/Settings.php:1508
 msgid "Cloudflare Custom Rule instructions"
 msgstr ""
 
-#: includes/Admin/Settings.php:1539
+#: includes/Admin/Settings.php:1592
 msgid "Manual blocks are site-specific. Open Grey Rock Block Synchroniser within an individual site."
 msgstr ""
 
-#: includes/Admin/Settings.php:1547
+#: includes/Admin/Settings.php:1600
 msgid "Manually Block an IP Address"
 msgstr ""
 
-#: includes/Admin/Settings.php:1582
+#: includes/Admin/Settings.php:1635
 msgid "Block IP"
 msgstr ""
 
-#: includes/Cloudflare/Client.php:62
-#: includes/Cloudflare/Client.php:127
+#: includes/Cloudflare/Client.php:93
+#: includes/Cloudflare/Client.php:158
 msgid "Cloudflare API Token is missing or malformed."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:76
-#: includes/Cloudflare/Client.php:1481
+#: includes/Cloudflare/Client.php:107
 msgid "Cloudflare Zone ID must contain exactly 32 hexadecimal characters."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:158
+#: includes/Cloudflare/Client.php:189
 msgid "Cloudflare Account ID must contain exactly 32 hexadecimal characters."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:171
+#: includes/Cloudflare/Client.php:202
 msgid "Cloudflare List Name is required."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:209
+#: includes/Cloudflare/Client.php:240
 msgid "The stored Cloudflare list is not an IP list."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:231
+#: includes/Cloudflare/Client.php:262
 msgid "Cloudflare List Name may contain only lowercase letters, numbers and underscores."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:285
-#: includes/Cloudflare/Client.php:809
+#: includes/Cloudflare/Client.php:316
 msgid "Cloudflare returned an invalid account-list item."
 msgstr ""
 
 #. translators: %s: Cloudflare list name.
-#: includes/Cloudflare/Client.php:320
+#: includes/Cloudflare/Client.php:351
 #, php-format
 msgid "Cloudflare IP list \"%s\" was not found in this account."
 msgstr ""
 
 #. translators: %s: Cloudflare list name.
-#: includes/Cloudflare/Client.php:336
+#: includes/Cloudflare/Client.php:367
 #, php-format
 msgid "Cloudflare returned more than one list named \"%s\"."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:357
+#: includes/Cloudflare/Client.php:388
 msgid "Cloudflare returned an invalid internal List ID."
 msgstr ""
 
 #. translators: %s: Cloudflare list name.
-#: includes/Cloudflare/Client.php:376
+#: includes/Cloudflare/Client.php:407
 #, php-format
 msgid "Cloudflare list \"%s\" is not an IP list."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:645
+#: includes/Cloudflare/Client.php:686
 msgid "Cloudflare did not expose the newly added list item in time for deletion. Remove it manually or try again."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:878
-#: includes/Cloudflare/Client.php:930
-#: includes/Services/SyncScheduler.php:491
-#: includes/Services/SyncScheduler.php:1321
+#: includes/Cloudflare/Client.php:912
+#: includes/Services/SyncScheduler.php:540
+#: includes/Services/SyncScheduler.php:1470
 msgid "Cloudflare Zone ID is required."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:888
+#: includes/Cloudflare/Client.php:922
 msgid "Wordfence Sync Block"
 msgstr ""
 
 #. translators: 1: Cloudflare operation, 2: error message
-#: includes/Cloudflare/Client.php:1019
+#: includes/Cloudflare/Client.php:1093
 #, php-format
 msgid "Cloudflare %1$s failed: %2$s"
 msgstr ""
 
 #. translators: %d: HTTP response code
-#: includes/Cloudflare/Client.php:1027
+#: includes/Cloudflare/Client.php:1101
 #, php-format
 msgid " (HTTP %d)"
 msgstr ""
 
-#: includes/Cloudflare/Client.php:1082
+#: includes/Cloudflare/Client.php:1156
 msgid "Cloudflare returned an empty response body."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:1095
+#: includes/Cloudflare/Client.php:1169
 msgid "Cloudflare returned an unexpectedly large response."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:1115
+#: includes/Cloudflare/Client.php:1189
 msgid "Cloudflare returned invalid JSON."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:1128
+#: includes/Cloudflare/Client.php:1202
 msgid "Cloudflare returned a JSON response with an invalid top-level structure."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:1144
+#: includes/Cloudflare/Client.php:1224
 msgid "Cloudflare returned a response without a valid success indicator."
 msgstr ""
 
 #. translators: %s: response field name.
-#: includes/Cloudflare/Client.php:1163
+#: includes/Cloudflare/Client.php:1243
 #, php-format
 msgid "Cloudflare returned an invalid %s field."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:1208
+#: includes/Cloudflare/Client.php:1290
 msgid "Cloudflare returned an invalid result structure."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:1236
+#: includes/Cloudflare/Client.php:1318
 msgid "Cloudflare returned invalid pagination information."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:1253
-#: includes/Cloudflare/Client.php:1267
+#: includes/Cloudflare/Client.php:1335
+#: includes/Cloudflare/Client.php:1349
 msgid "Cloudflare returned an invalid page count."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:1324
-#: includes/Cloudflare/Client.php:1395
+#: includes/Cloudflare/Client.php:1406
+#: includes/Cloudflare/Client.php:1477
 msgid "Cloudflare returned an unsuccessful response."
 msgstr ""
 
-#: includes/Cloudflare/Client.php:1529
-msgid "Cloudflare returned an invalid access-rule item."
-msgstr ""
-
-#: includes/Cloudflare/Client.php:1582
+#: includes/Cloudflare/Client.php:1830
 msgid "Wordfence Sync"
 msgstr ""
 
@@ -1001,94 +1053,120 @@ msgstr ""
 msgid "The DDNS domain did not resolve to a public IPv4 or IPv6 address."
 msgstr ""
 
+#: includes/Services/NetworkSynchronizer.php:104
+msgid "Network reconciliation stopped because complete local ownership/state could not be read."
+msgstr ""
+
 #. translators: %s: IP address.
-#: includes/Services/NetworkSynchronizer.php:219
+#: includes/Services/NetworkSynchronizer.php:224
 #, php-format
 msgid "Stale shared Wordfence block %s could not be removed from Cloudflare."
 msgstr ""
 
-#: includes/Services/NetworkSynchronizer.php:230
+#: includes/Services/NetworkSynchronizer.php:235
 msgid "Shared Wordfence cleanup stopped because the network reset-watermark store is at safe capacity. No required watermark was evicted."
 msgstr ""
 
 #. translators: %s: IP address.
-#: includes/Services/NetworkSynchronizer.php:245
+#: includes/Services/NetworkSynchronizer.php:250
 #, php-format
 msgid "Cloudflare removed stale shared Wordfence block %s, but a site synchronization record could not be removed safely."
 msgstr ""
 
-#: includes/Services/NetworkSynchronizer.php:290
+#: includes/Services/NetworkSynchronizer.php:295
 msgid "Shared cleanup stopped because the network reset-watermark store is at safe capacity. No required watermark was evicted."
 msgstr ""
 
-#: includes/Services/NetworkSynchronizer.php:298
+#: includes/Services/NetworkSynchronizer.php:303
 msgid "Shared cleanup stopped because a site synchronization record could not be removed safely."
 msgstr ""
 
-#: includes/Services/NetworkSynchronizer.php:355
+#: includes/Services/NetworkSynchronizer.php:360
 msgid "Cloudflare inventory is incomplete."
 msgstr ""
 
-#: includes/Services/Reconciler.php:90
-msgid "Local cleanup stopped because the reset-watermark store is at safe capacity. No required watermark was evicted."
+#: includes/Services/Reconciler.php:20
+msgid "Reconciliation stopped because complete local synchronization state could not be read."
 msgstr ""
 
-#: includes/Services/Reconciler.php:100
-msgid "Local cleanup stopped because a synchronization record could not be removed safely."
+#: includes/Services/Reconciler.php:102
+msgid "Local cleanup could not be stored safely."
 msgstr ""
 
-#: includes/Services/Reconciler.php:123
+#: includes/Services/Reconciler.php:121
 msgid "Cloudflare inventory could not be proven complete."
 msgstr ""
 
-#: includes/Services/SyncScheduler.php:121
+#: includes/Services/SyncScheduler.php:125
 msgid "Every Minute"
 msgstr ""
 
-#: includes/Services/SyncScheduler.php:129
+#: includes/Services/SyncScheduler.php:133
 msgid "Every 5 Minutes"
 msgstr ""
 
-#: includes/Services/SyncScheduler.php:137
+#: includes/Services/SyncScheduler.php:141
 msgid "Every 15 Minutes"
 msgstr ""
 
-#: includes/Services/SyncScheduler.php:454
+#: includes/Services/SyncScheduler.php:242
+msgid "Synchronization stopped after an unexpected dependency failure. Retry after checking service and database health."
+msgstr ""
+
+#: includes/Services/SyncScheduler.php:304
+msgid "Synchronization lease storage is unavailable. Retry later."
+msgstr ""
+
+#: includes/Services/SyncScheduler.php:502
 msgid "Synchronization is already running."
 msgstr ""
 
-#: includes/Services/SyncScheduler.php:470
-#: includes/Services/SyncScheduler.php:1310
+#: includes/Services/SyncScheduler.php:519
+#: includes/Services/SyncScheduler.php:1459
 msgid "Cloudflare API Token is required."
 msgstr ""
 
-#: includes/Services/SyncScheduler.php:483
-#: includes/Services/SyncScheduler.php:1318
+#: includes/Services/SyncScheduler.php:532
+#: includes/Services/SyncScheduler.php:1467
 msgid "Cloudflare Account ID and List Name are required."
 msgstr ""
 
-#: includes/Services/SyncScheduler.php:567
+#: includes/Services/SyncScheduler.php:621
 msgid "Grey Rock requires the current Wordfence release. The required Wordfence interface is unavailable."
 msgstr ""
 
-#: includes/Services/SyncScheduler.php:578
-msgid "Wordfence returned an unexpected active-block response."
+#: includes/Services/SyncScheduler.php:632
+msgid "Wordfence current IP-block evidence could not be read completely."
 msgstr ""
 
-#: includes/Services/SyncScheduler.php:599
+#: includes/Services/SyncScheduler.php:655
 msgid "Wordfence returned an unexpected active-block entry."
 msgstr ""
 
-#: includes/Services/SyncScheduler.php:662
+#: includes/Services/SyncScheduler.php:716
 msgid "Wordfence active-block attribution evidence could not be read completely."
 msgstr ""
 
-#: includes/Services/SyncScheduler.php:735
+#: includes/Services/SyncScheduler.php:765
+msgid "Grey Rock could not refresh the block expiration."
+msgstr ""
+
+#: includes/Services/SyncScheduler.php:813
+#: includes/Services/SyncScheduler.php:832
+#: includes/Services/SyncScheduler.php:1057
+msgid "Historical audit persistence failed; synchronisation is incomplete."
+msgstr ""
+
+#: includes/Services/SyncScheduler.php:822
 msgid "Wordfence historical WAF evidence could not be read completely."
 msgstr ""
 
+#: includes/Services/SyncScheduler.php:891
+msgid "Grey Rock could not refresh the historical block expiration."
+msgstr ""
+
 #. translators: %d: number of blocked WAF events
-#: includes/Services/SyncScheduler.php:798
+#: includes/Services/SyncScheduler.php:906
 #, php-format
 msgid "Wordfence historical WAF block: %d event"
 msgid_plural "Wordfence historical WAF block: %d events"
@@ -1096,53 +1174,75 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: IP address.
-#: includes/Services/SyncScheduler.php:819
+#: includes/Services/SyncScheduler.php:934
 #, php-format
 msgid "Grey Rock could not record current Wordfence ownership for %s."
 msgstr ""
 
 #. translators: %d: number of failed IP addresses
-#: includes/Services/SyncScheduler.php:881
+#: includes/Services/SyncScheduler.php:1006
 #, php-format
 msgid "%d IP address could not be synchronized."
 msgstr ""
 
 #. translators: %s: IP address.
-#: includes/Services/SyncScheduler.php:1068
+#: includes/Services/SyncScheduler.php:1141
+#, php-format
+msgid "Grey Rock could not record the failed synchronization state for %s."
+msgstr ""
+
+#. translators: %s: IP address.
+#: includes/Services/SyncScheduler.php:1165
+#, php-format
+msgid "Cloudflare synchronized %s, but Grey Rock could not record the local synchronization state."
+msgstr ""
+
+#. translators: %s: IP address of the Wordfence block.
+#: includes/Services/SyncScheduler.php:1244
 #, php-format
 msgid "Grey Rock could not clear stale Wordfence ownership for %s."
 msgstr ""
 
 #. translators: %s: IP address.
-#: includes/Services/SyncScheduler.php:1127
+#: includes/Services/SyncScheduler.php:1268
 #, php-format
 msgid "Stale Wordfence block %s could not be removed from Cloudflare."
 msgstr ""
 
-#. translators: %s: IP address.
-#: includes/Services/SyncScheduler.php:1150
+#. translators: %s: IP address of the Wordfence block.
+#: includes/Services/SyncScheduler.php:1293
 #, php-format
-msgid "Cloudflare removed stale Wordfence block %s, but Grey Rock could not record the local evidence reset."
-msgstr ""
-
-#. translators: %s: IP address.
-#: includes/Services/SyncScheduler.php:1168
-#, php-format
-msgid "Cloudflare removed stale Wordfence block %s, but Grey Rock could not clear its local synchronization record."
+msgid "Cloudflare removed stale Wordfence block %s, but Grey Rock could not finalize local cleanup."
 msgstr ""
 
 #. translators: %s: trusted IP address.
-#: includes/Services/SyncScheduler.php:1215
+#: includes/Services/SyncScheduler.php:1341
 #, php-format
 msgid "Trusted address %s could not be removed from the Cloudflare block destination."
 msgstr ""
 
 #. translators: %s: trusted IP address.
-#: includes/Services/SyncScheduler.php:1228
+#: includes/Services/SyncScheduler.php:1356
 #, php-format
 msgid "Cloudflare removed trusted address %s, but Grey Rock could not clear its local synchronization record."
 msgstr ""
 
-#: includes/Services/SyncScheduler.php:1297
+#: includes/Services/SyncScheduler.php:1424
 msgid "Shared inherited cleanup is unavailable."
+msgstr ""
+
+#: includes/Services/SyncScheduler.php:1439
+msgid "Cleanup stopped after an unexpected dependency failure. Local records were retained where cleanup was not confirmed."
+msgstr ""
+
+#: includes/Services/SyncScheduler.php:1520
+msgid "Expired synchronization records could not be read completely. Cleanup was stopped."
+msgstr ""
+
+#: includes/Services/SyncScheduler.php:1583
+msgid "Cleanup stopped after an unexpected dependency failure. Completed removals are listed; unconfirmed records were retained."
+msgstr ""
+
+#: includes/WordPressCompatibility.php:23
+msgid "Grey Rock requires a stable WordPress release, version 7.0 or later. Synchronization is disabled on this installation."
 msgstr ""

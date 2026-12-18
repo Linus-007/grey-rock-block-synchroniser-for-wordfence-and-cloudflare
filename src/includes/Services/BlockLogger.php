@@ -376,6 +376,24 @@ final class BlockLogger {
     );
   }
 
+  /** Refresh only the expiry of an already successful synchronization. */
+  public static function refresh_expiration(string $ip, ?string $expires_at): bool {
+    global $wpdb;
+    if (!AtomicFence::active()) {
+      return AtomicFence::run(static fn () => self::refresh_expiration($ip, $expires_at), [$wpdb->prefix . self::TABLE]);
+    }
+    SyncScheduler::assert_active_lease();
+    DestinationLease::assert_held_leases();
+    $table = $wpdb->prefix . self::TABLE;
+    $value = $expires_at === null ? 'NULL' : '%s';
+    return $wpdb->query($wpdb->prepare(
+      "UPDATE {$table} SET expires_at = {$value}
+       WHERE ip = %s AND synced_at IS NOT NULL AND fail_count = 0
+         AND NOT (expires_at <=> {$value})",
+      ...($expires_at === null ? [$ip] : [$expires_at, $ip, $expires_at])
+    )) !== false;
+  }
+
   /**
    * Return the Unix timestamp of the latest successful synchronization.
    */

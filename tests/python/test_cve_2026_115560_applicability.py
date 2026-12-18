@@ -131,10 +131,10 @@ class CVE2026115560ApplicabilityTests(unittest.TestCase):
         self.assertEqual(
             policy["minimum_patched"],
             {
-                "8.2": "8.2.36",
-                "8.3": "8.3.37",
-                "8.4": "8.4.28",
-                "8.5": "8.5.13",
+                "8.2": "8.2.37",
+                "8.3": "8.3.38",
+                "8.4": "8.4.29",
+                "8.5": "8.5.14",
             },
         )
 

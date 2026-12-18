@@ -3,10 +3,10 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../fixtures/task14-unit-fence.php';
 
+require __DIR__ . "/../fixtures/task06-coordination-harness.php";
 $argv[1] = '__harness_only__';
 require __DIR__ . '/cloudflare-recovery-regression.php';
 use WPCF\FirewallSync\Cloudflare\Client;
-require __DIR__ . '/../fixtures/task06-coordination-harness.php';
 
 // These clients represent independently configured sites using different
 // credentials for the same Cloudflare account. Provider HTTP remains mocked.

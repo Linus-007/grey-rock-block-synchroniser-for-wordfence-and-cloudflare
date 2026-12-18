@@ -17,6 +17,8 @@ namespace WPCF\FirewallSync\Services;
 use WPCF\FirewallSync\Cloudflare\Client;
 use WPCF\FirewallSync\Config;
 
+final class ExpiredCleanupWriteFailure extends \RuntimeException {}
+
 final class SyncScheduler {
   public const RESULT_SUCCESS = 'success';
   public const RESULT_FAILURE = 'failure';
@@ -579,7 +581,8 @@ final class SyncScheduler {
         $mode,
         $account_id,
         $list_id,
-        array_keys($allowed_ips)
+        array_keys($allowed_ips),
+        $zone
       )
     ) {
       return false;
@@ -757,6 +760,11 @@ final class SyncScheduler {
           || (!isset($cloudflare_set[$ip]) && $evidence_watermark > 0
             && !self::active_evidence_is_newer($blocked_time, $evidence_watermark)))
         : BlockLogger::has_synced($ip);
+      if ($mode !== 'account_list' && $suppressed && $record_local
+        && !BlockLogger::refresh_expiration($ip, $expires_at)) {
+        self::$lastErrorMessage = __('Grey Rock could not refresh the block expiration.', 'grey-rock-block-synchroniser-for-wordfence-and-cloudflare');
+        return false;
+      }
       // The retry limit bounds mutations. Proven present membership can
       // recover failed local state without another Cloudflare mutation.
       $retry_limited = BlockLogger::is_blacklisted($ip)
@@ -859,18 +867,6 @@ final class SyncScheduler {
         self::audit($ip, 'skip', 'historical evidence covered by current IP block', $latest_event);
         continue;
       }
-      $suppressed = $mode === 'account_list'
-        ? (!isset($cloudflare_set[$ip]) && $latest_event <= BlockLogger::get_synced_timestamp($ip))
-        : BlockLogger::has_synced($ip);
-      // The retry limit bounds mutations. Proven present membership can
-      // recover failed local state without another Cloudflare mutation.
-      $retry_limited = BlockLogger::is_blacklisted($ip)
-        && !($mode === 'account_list' && isset($cloudflare_set[$ip]));
-      if ($suppressed || $retry_limited) {
-        self::audit($ip, 'skip', $suppressed ? 'historical evidence already handled; no newer evidence' : 'retry limit reached', $latest_event);
-        continue;
-      }
-
       $expires_at = null;
 
       if ($latest_event > 0) {
@@ -881,6 +877,23 @@ final class SyncScheduler {
           ),
           wp_timezone()
         );
+      }
+
+      $suppressed = $mode === 'account_list'
+        ? (!isset($cloudflare_set[$ip]) && $latest_event <= BlockLogger::get_synced_timestamp($ip))
+        : BlockLogger::has_synced($ip);
+      // The retry limit bounds mutations. Proven present membership can
+      // recover failed local state without another Cloudflare mutation.
+      $retry_limited = BlockLogger::is_blacklisted($ip)
+        && !($mode === 'account_list' && isset($cloudflare_set[$ip]));
+      if ($suppressed && $mode !== 'account_list' && $expires_at !== null
+        && !BlockLogger::refresh_expiration($ip, $expires_at)) {
+        self::$lastErrorMessage = __('Grey Rock could not refresh the historical block expiration.', 'grey-rock-block-synchroniser-for-wordfence-and-cloudflare');
+        return false;
+      }
+      if ($suppressed || $retry_limited) {
+        self::audit($ip, 'skip', $suppressed ? 'historical evidence already handled; no newer evidence' : 'retry limit reached', $latest_event);
+        continue;
       }
 
       $batch_by_ip[$ip] = [
@@ -1211,23 +1224,6 @@ final class SyncScheduler {
       $has_other_owner = !$shared_destination
         && BlockOwnershipResolver::has_other_owner_after_wordfence_removal($ip);
 
-      if (
-        !BlockOwnership::remove(
-          $ip,
-          BlockOwnership::OWNER_WORDFENCE
-        )
-      ) {
-        self::$lastErrorMessage = sprintf(
-          /* translators: %s: IP address. */
-          __(
-            'Grey Rock could not clear stale Wordfence ownership for %s.',
-            'grey-rock-block-synchroniser-for-wordfence-and-cloudflare'
-          ),
-          (string) $ip
-        );
-
-        return false;
-      }
 
       /*
        * An inheriting multisite site must never delete from the shared
@@ -1241,34 +1237,28 @@ final class SyncScheduler {
        * Cloudflare entry only when no owner remains, and then clears stale
        * synchronization rows.
        */
-      if (
-        is_multisite()
-        && Config::uses_network_options()
-      ) {
+      if ($shared_destination || $has_other_owner) {
+        if (!BlockOwnership::remove($ip, BlockOwnership::OWNER_WORDFENCE)) {
+          self::$lastErrorMessage = sprintf(
+            /* translators: %s: IP address of the Wordfence block. */
+            __('Grey Rock could not clear stale Wordfence ownership for %s.', 'grey-rock-block-synchroniser-for-wordfence-and-cloudflare'),
+            $ip
+          );
+          return false;
+        }
         continue;
       }
 
-      if ($has_other_owner) {
-        continue;
-      }
-
+      $retired_ids = [];
       $removed = $mode === 'account_list'
         ? $client->remove_ip_from_account_list(
           $account_id,
           $list_id,
           $ip
         )
-        : $client->delete_block($ip);
+        : $client->delete_block($ip, true, $zone_deleted, $retired_ids);
 
       if (!$removed) {
-        /*
-         * Restore ownership so a later synchronization can retry safely.
-         */
-        BlockOwnership::add(
-          $ip,
-          BlockOwnership::OWNER_WORDFENCE
-        );
-
         $client_error = $client->get_last_error_message();
 
         self::$lastErrorMessage = $client_error !== ''
@@ -1285,46 +1275,27 @@ final class SyncScheduler {
         return false;
       }
 
-      if (!ResetWatermarkStore::set($ip, time())) {
-        /*
-         * Cloudflare has already reached the desired state. Restore the
-         * ownership claim so local state remains retryable rather than losing
-         * evidence that cleanup is incomplete.
-         */
-        BlockOwnership::add(
-          $ip,
-          BlockOwnership::OWNER_WORDFENCE
-        );
-
+      try {
+        global $wpdb;
+        $zone = (string) (Config::get_effective_options()['cloudflare_zone_id'] ?? '');
+        $finalized = AtomicFence::run(static function () use ($ip, $zone, $retired_ids): bool {
+          if (!BlockOwnership::remove($ip, BlockOwnership::OWNER_WORDFENCE)
+            || !ResetWatermarkStore::set($ip, time())
+            || !BlockLogger::remove($ip)) {
+            return false;
+          }
+          return !$retired_ids || ZoneRuleOwnershipStore::retire($zone, $ip, $retired_ids);
+        }, [$wpdb->prefix . BlockOwnership::TABLE, $wpdb->prefix . BlockLogger::TABLE]);
+        if (!$finalized) { throw new \RuntimeException('Local withdrawal failed.'); }
+      } catch (\Throwable $error) {
         self::$lastErrorMessage = sprintf(
-          /* translators: %s: IP address. */
-          __(
-            'Cloudflare removed stale Wordfence block %s, but Grey Rock could not record the local evidence reset.',
-            'grey-rock-block-synchroniser-for-wordfence-and-cloudflare'
-          ),
+          /* translators: %s: IP address of the Wordfence block. */
+          __('Cloudflare removed stale Wordfence block %s, but Grey Rock could not finalize local cleanup.', 'grey-rock-block-synchroniser-for-wordfence-and-cloudflare'),
           $ip
         );
-
         return false;
       }
 
-      if (!BlockLogger::remove($ip)) {
-        BlockOwnership::add(
-          $ip,
-          BlockOwnership::OWNER_WORDFENCE
-        );
-
-        self::$lastErrorMessage = sprintf(
-          /* translators: %s: IP address. */
-          __(
-            'Cloudflare removed stale Wordfence block %s, but Grey Rock could not clear its local synchronization record.',
-            'grey-rock-block-synchroniser-for-wordfence-and-cloudflare'
-          ),
-          $ip
-        );
-
-        return false;
-      }
     }
 
     return true;
@@ -1341,13 +1312,17 @@ final class SyncScheduler {
     string $mode,
     string $account_id,
     string $list_id,
-    array $allowed_ips
+    array $allowed_ips,
+    string $zone
   ): bool {
     foreach ($allowed_ips as $ip) {
       if (!IpValidator::validate_public_ip($ip)) {
         continue;
       }
 
+      // The explicit administrator allow list covers all exact blocks,
+      // including legacy rules. Only retire proof captured before the request.
+      $proof = $mode === 'account_list' ? [] : ZoneRuleOwnershipStore::ids($zone, $ip);
       $removed = $mode === 'account_list'
         ? $client->remove_ip_from_account_list(
           $account_id,
@@ -1373,7 +1348,9 @@ final class SyncScheduler {
         return false;
       }
 
-      if (!self::remove_allowed_ip_from_logs($ip)) {
+      // Site logs may span multiple blogs. Keep proof until every removal succeeds.
+      if (!self::remove_allowed_ip_from_logs($ip)
+        || ($proof && !ZoneRuleOwnershipStore::retire($zone, $ip, $proof))) {
         self::$lastErrorMessage = sprintf(
           /* translators: %s: trusted IP address. */
           __(
@@ -1564,13 +1541,15 @@ final class SyncScheduler {
             continue;
           }
 
+          $zone_deleted = false;
+          $retired_ids = [];
           $deleted = $mode === 'account_list'
             ? $client->remove_ip_from_account_list(
               $account_id,
               $list_id,
               $ip
             )
-            : $client->delete_block($ip);
+            : $client->delete_block($ip, true, $zone_deleted, $retired_ids);
 
           /*
            * Retain the ownership record when deletion fails so a later cleanup
@@ -1585,7 +1564,9 @@ final class SyncScheduler {
             $table,
             $row_id,
             $ip,
-            time()
+            time(),
+            $mode === 'account_list' ? '' : $zone,
+            $retired_ids
           );
 
           if (!$local_cleanup['complete']) {
@@ -1593,7 +1574,9 @@ final class SyncScheduler {
             break 2;
           }
 
-          $removed_ips[] = $ip;
+          if ($mode === 'account_list' || $zone_deleted) {
+            $removed_ips[] = $ip;
+          }
         }
       } while (count($rows) === self::DELETE_BATCH_SIZE);
     } catch (\Throwable) {
@@ -1612,21 +1595,23 @@ final class SyncScheduler {
     string $table,
     int $row_id,
     string $ip,
-    int $reset_at
+    int $reset_at,
+    string $zone = '',
+    array $retired_ids = []
   ): array {
     if (!AtomicFence::active()) {
-      return AtomicFence::run(static fn () => self::finalize_expired_local_cleanup($table, $row_id, $ip, $reset_at), [$table]);
+      try {
+        return AtomicFence::run(static fn () => self::finalize_expired_local_cleanup($table, $row_id, $ip, $reset_at, $zone, $retired_ids), [$table]);
+      } catch (ExpiredCleanupWriteFailure $error) {
+        return self::cleanup_result(false, [], 'Local cleanup failed; the synchronization record was retained.');
+      }
     }
 
     global $wpdb;
 
     self::assert_active_lease();
     if (!ResetWatermarkStore::set($ip, $reset_at)) {
-      return self::cleanup_result(
-        false,
-        [],
-        'Cloudflare cleanup removed an address, but local cleanup stopped because its reset watermark could not be stored. The local synchronization record was retained.'
-      );
+      throw new ExpiredCleanupWriteFailure('Could not store the cleanup reset watermark.');
     }
 
     self::assert_active_lease();
@@ -1635,11 +1620,11 @@ final class SyncScheduler {
       ['id' => $row_id],
       ['%d']
     ) === false) {
-      return self::cleanup_result(
-        false,
-        [],
-        'A reset watermark was stored, but the expired local synchronization record could not be removed.'
-      );
+      throw new ExpiredCleanupWriteFailure('Could not remove the expired synchronization record.');
+    }
+
+    if ($retired_ids && !ZoneRuleOwnershipStore::retire($zone, $ip, $retired_ids)) {
+      throw new ExpiredCleanupWriteFailure('Zone rule ownership could not be retired.');
     }
 
     return self::cleanup_result(true, [$ip], '');
@@ -1661,7 +1646,7 @@ final class SyncScheduler {
    * Replace schedules using the currently effective configuration.
    */
   public static function reschedule(): void {
-    self::deactivate();
+    // Preserve the independent daily reporting deadline when settings change.
     self::schedule_events();
     if (class_exists(\WPCF\FirewallSync\AbuseIPDB\Reporter::class)) { \WPCF\FirewallSync\AbuseIPDB\Reporter::register(); }
   }

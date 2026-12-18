@@ -2,32 +2,24 @@
 
 Current release execution and recovery instructions: [release-system-repair.md](release-system-repair.md). Historical execution results below do not certify the current candidate.
 
-PHP 8.1 remains the technical syntax/runtime minimum declared in plugin metadata.
-This task does not raise it: existing code uses PHP 8.1 features, and older syntax
-compatibility has not been reassessed. Technical installation eligibility does
-not confer security support. PHP 8.1 is EOL and excluded from security support.
+Grey Rock requires PHP 8.2 or later for installation. The reviewed release
+matrix covers PHP 8.2 through 8.5. See `security/php-support.json` for the
+minimum security updates and branch deadlines. The 17 December 2026 review
+is due for renewal by 31 December 2026. Review the upstream lifecycle before
+changing the matrix. CI resolves the latest stable patch on each reviewed
+branch and requires exact runtime matches. An expired policy or failed
+lookup blocks validation.
 
-The plugin security policy accepts only the latest stable upstream patch of a
-reviewed, security-maintained PHP branch, with no known unresolved applicable
-vulnerability. On 2026-10-24, PHP's authoritative lifecycle table lists 8.2, 8.3,
-8.4 and 8.5; their security deadlines are respectively 2026-12-31, 2027-12-31,
-2028-12-31 and 2029-12-31. The reviewed snapshot in security/php-support.json
-expires on 2026-12-31. Refresh it from upstream before expiry; do not infer future
-branches or support from version ordering. Missing/expired policy or failed
-release lookup blocks validation. CI resolves each branch's latest stable patch;
-prereleases and patches superseded by upstream fixes are ineligible. A new
-advisory affecting even the latest patch remains a release blocker requiring
-human advisory review; runtime matching and passing tests are not vulnerability
-certification. No paid vulnerability service is required.
+PHP has fixed CVE-2026-115560 upstream. Grey Rock retains the original
+assessment and approval for audit purposes. The release process no longer
+uses that exception. Administrators should check their installed PHP build
+with their hosting provider.
 
 The reusable integration workflow schedules all reviewed maintained branches,
-including the minimum and current branches. Each runs static validation and a
-disposable WordPress/Wordfence integration, checking the exact PHP patch in both
-WordPress and WP-CLI. Image publication lag fails closed. These are configured
-checks, not a claim that GitHub-hosted runs have completed. Actual Task 15 local
-coverage is recorded in reports/task-15.zip. Earlier APP results (WordPress
-7.1.3/PHP 8.5.12/Wordfence 9.0.2/MariaDB 13.0.2 and 180 scenarios) are historical
-user-supplied observations and do not validate this changed revision.
+covering PHP 8.2 through 8.5. Each job checks the PHP version in WordPress
+and WP-CLI before testing. An image that lags the resolved release fails
+the check. The hosted workflow results for the exact commit establish
+which checks passed.
 
 WordPress 7.0 remains the technical minimum. Official security support targets
 the latest stable WordPress with current security fixes, resolved at test time;
@@ -73,8 +65,7 @@ that revision. No manually supplied evidence file can unlock local publication;
 without independent current-run evidence it remains blocked. Repository admins,
 GitHub runners, and reviewed workflow code are trusted. Protect workflow/script
 changes and require review; this mechanism cannot defend against an administrator
-rewriting or disabling the controls. No GitHub-hosted execution was performed
-in Task 15. All seven gates remain blocked for this uncommitted revision.
+rewriting or disabling the controls. Check the current workflow run for the result of each required job.
 
 ## Optional defense in depth
 
@@ -95,11 +86,8 @@ Sources reviewed 2026-10-24:
 - https://wordpress.org/plugins/wordfence/
 - https://developers.cloudflare.com/fundamentals/api/
 
-As of the 2026-10-24 advisory review, no resolved PHP patch is certified for
-security support here. The October 21 fixes address CVE-2026-109618 and
-CVE-2026-109619, but the October 23 notice describes CVE-2026-115560 pending a
-regular release. Patches through 8.2.35, 8.3.36, 8.4.27 and 8.5.12 are excluded
-by this policy; future versions still require advisory clearance before release.
-The matrix covers maintained candidate branches; current known-affected
-candidates fail closed. No configuration mitigation is treated as a fixed
-version. See https://www.php.net/archive/2026.php for the upstream notices.
+The December 2026 release checks require at least PHP 8.2.37, 8.3.38,
+8.4.29 or 8.5.14 on the corresponding reviewed branch. Use the latest
+stable security update for your branch. Check your hosting provider's
+security notices if it backports fixes. PHP 8.6 is outside this release
+matrix. See https://www.php.net/archive/2026.php for upstream notices.

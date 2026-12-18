@@ -694,6 +694,9 @@ final class Client {
     $url = $this->apiBase
       . "/accounts/{$account_id}/rules/lists/{$list_id}/items";
 
+    // Other writers can replace surviving IDs while this operation runs.
+    // Drop the snapshot before submission, including on transport exceptions.
+    $this->clear_account_list_cache($account_id, $list_id);
     $response = $this->request('REQUEST',
       $url,
       $this->get_request_args(
@@ -713,19 +716,7 @@ final class Client {
       )
     );
 
-    $this->clear_account_list_cache($account_id, $list_id);
-    $deleted = $this->complete_list_operation($account_id, $response, 'remove_account_list_item');
-
-    if ($deleted) {
-      $cache_key = $this->account_list_cache_key(
-        $account_id,
-        $list_id
-      );
-
-      unset($this->accountListItemCache[$cache_key][$ip]);
-    }
-
-    return $deleted;
+    return $this->complete_list_operation($account_id, $response, 'remove_account_list_item');
   }
 
   /**
@@ -905,7 +896,8 @@ final class Client {
 
   public function create_block(
     string $ip,
-    string $notes = ''
+    string $notes = '',
+    bool $wordfence_creation = false
   ): bool {
     if (!IpValidator::validate_public_ip($ip)) {
       return $this->fail(
@@ -957,6 +949,15 @@ final class Client {
       if (!is_array($body['result'] ?? null) || !$this->valid_rule_id($body['result']['id'] ?? null)) {
         return $this->fail('create_zone_access_rule', 'Cloudflare returned an incomplete rule creation result.');
       }
+      if ($wordfence_creation) {
+        try {
+          if (!\WPCF\FirewallSync\Services\ZoneRuleOwnershipStore::add($this->zone, $ip, $body['result']['id'])) {
+            return $this->fail('create_zone_access_rule', 'Cloudflare created the rule, but ownership could not be stored.');
+          }
+        } catch (\Throwable $error) {
+          return $this->fail('create_zone_access_rule', 'Cloudflare created the rule, but ownership could not be stored.');
+        }
+      }
       return $this->confirm_zone_mutation();
     }
     if (!is_wp_error($response) && in_array(wp_remote_retrieve_response_code($response), [400, 409], true)) {
@@ -972,13 +973,26 @@ final class Client {
     return false;
   }
 
-  public function delete_block(string $ip): bool {
+  public function delete_block(string $ip, bool $owned_only = false, ?bool &$deleted = null, ?array &$retired_ids = null): bool {
+    $retired_ids = [];
+    $deleted = false;
     $ip = IpValidator::normalize_public_ip($ip) ?? '';
     if ($ip === '' || $this->zone === '') {
       return $this->fail('delete_zone_access_rule', 'A valid public IP and Cloudflare Zone ID are required.');
     }
     $ids = [];
     $pages = null;
+    $owned = [];
+    if ($owned_only) {
+      try {
+        $owned = array_fill_keys(\WPCF\FirewallSync\Services\ZoneRuleOwnershipStore::ids($this->zone, $ip), true);
+      } catch (\Throwable $error) {
+        return $this->fail('delete_zone_access_rule', 'Zone rule ownership could not be read.');
+      }
+    }
+    $expected_count = null;
+    $seen_rules = [];
+    // Count all inventory rows, including those excluded by the local IP filter.
     // Read and validate every page before deleting anything.
     for ($page = 1; $page <= self::MAX_INVENTORY_PAGES; $page++) {
       $url = $this->apiBase . "/zones/{$this->zone}/firewall/access_rules/rules?mode=block&configuration.target=ip&configuration.value="
@@ -993,29 +1007,43 @@ final class Client {
           || !is_string($rule['mode'] ?? null)) {
           return $this->fail('find_zone_access_rule', 'Cloudflare returned an incomplete access rule.');
         }
-        $configuration = $rule['configuration'];
-        if (($configuration['target'] ?? '') !== 'ip' || $rule['mode'] !== 'block') { continue; }
-        if (!is_string($configuration['value'] ?? null)) {
-          return $this->fail('find_zone_access_rule', 'Cloudflare returned a rule without its IP address.');
-        }
-        if (IpValidator::normalize_public_ip($configuration['value']) !== $ip) { continue; }
         $id = $rule['id'] ?? '';
-        if (!is_string($id) || !$this->valid_rule_id($id)) {
-          return $this->fail('find_zone_access_rule', 'Cloudflare returned a matching rule without a valid ID.');
+        if (!$this->valid_rule_id($id) || isset($seen_rules[strtolower($id)])) {
+          return $this->fail('find_zone_access_rule', 'Invalid or repeated rule identity in zone inventory.');
         }
-        if (isset($ids[$id])) {
-          return $this->fail('find_zone_access_rule', 'Cloudflare repeated an access-rule ID while reading inventory.');
+        $seen_rules[strtolower($id)] = true;
+        $configuration = $rule['configuration'];
+        if (!is_string($configuration['target'] ?? null) || $configuration['target'] === '' || $rule['mode'] === '') {
+          return $this->fail('find_zone_access_rule', 'Cloudflare returned an incomplete rule target.');
         }
+        if ($configuration['target'] !== 'ip' || $rule['mode'] !== 'block') { continue; }
+        $value = $configuration['value'] ?? null;
+        $canonical = is_string($value) ? IpValidator::normalize_public_ip($value) : null;
+        if ($canonical === null) {
+          return $this->fail('find_zone_access_rule', 'Cloudflare returned an invalid rule address.');
+        }
+        if ($canonical !== $ip) { continue; }
         $ids[$id] = true;
       }
       $total = $this->inventory_pages('find_zone_access_rule', $body, $page, count($result));
       if ($total === null || ($pages !== null && $total !== $pages)) {
         return $this->fail('find_zone_access_rule', 'Cloudflare rule pagination is incomplete or changed during reading.');
       }
+      $advertised = $body['result_info']['total_count'] ?? null;
+      if ($advertised !== null) {
+        if ($expected_count !== null && $expected_count !== (int) $advertised) {
+          return $this->fail('find_zone_access_rule', 'Cloudflare rule totals changed during lookup.');
+        }
+        $expected_count = (int) $advertised;
+      }
       $pages = $total;
       if ($page >= $pages) { break; }
     }
+    if ($expected_count !== null && count($seen_rules) !== $expected_count) {
+      return $this->fail('find_zone_access_rule', 'Cloudflare returned an incomplete zone inventory.');
+    }
     foreach (array_keys($ids) as $id) {
+      if ($owned_only && !isset($owned[strtolower($id)])) { continue; }
       $url = $this->apiBase . "/zones/{$this->zone}/firewall/access_rules/rules/" . rawurlencode($id);
       $response = $this->request('REQUEST', $url, $this->get_request_args(true, ['method' => 'DELETE']));
       $body = null;
@@ -1024,7 +1052,11 @@ final class Client {
         return $this->fail('delete_zone_access_rule', 'Cloudflare returned an incomplete rule deletion result.');
       }
       if (!$this->confirm_zone_mutation()) { return false; }
+      $deleted = true;
     }
+    // The complete inventory proves absent identities obsolete; matching identities
+    // have all received confirmed deletion responses before reaching this point.
+    if ($owned_only) { $retired_ids = array_keys($owned); }
     $this->clear_last_error();
     return true;
   }
@@ -1797,7 +1829,7 @@ final class Client {
 
       $notes = __('Wordfence Sync', 'grey-rock-block-synchroniser-for-wordfence-and-cloudflare') . ': ' . ($entry['reason'] ?? __('Unknown', 'grey-rock-block-synchroniser-for-wordfence-and-cloudflare'));
 
-      if (!$this->create_block($ip, $notes)) {
+      if (!$this->create_block($ip, $notes, true)) {
         $failed[] = $ip;
         $this->remember_batch_failure($ip);
         $first_error ??= $this->lastError;

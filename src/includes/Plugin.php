@@ -18,7 +18,13 @@ final class Plugin {
     self::get_version();
     self::get_text_domain();
     self::define_constants();
-    self::maybe_run_upgrade();
+    try {
+      self::maybe_run_upgrade();
+    } catch (\RuntimeException $error) {
+      // Keep WordPress available. Retry before registering services on the next request.
+      error_log('Grey Rock upgrade incomplete. Check database access and table structure. Retry pending.');
+      return;
+    }
     self::register_multisite_hooks();
     self::load_admin();
     self::load_services();
@@ -139,6 +145,10 @@ final class Plugin {
         : null;
 
       if ($network_version === self::get_version()) {
+        // A site created after network activation may still need its own migration.
+        if (get_option('firewall_sync_version') !== self::get_version()) {
+          self::run_site_activation();
+        }
         return;
       }
 
@@ -259,6 +269,9 @@ final class Plugin {
         'firewall_sync_version',
         self::get_version()
       );
+      if (get_option('firewall_sync_version') !== self::get_version()) {
+        throw new \RuntimeException('Grey Rock could not record the site migration version.');
+      }
     }
 
     SyncScheduler::register();

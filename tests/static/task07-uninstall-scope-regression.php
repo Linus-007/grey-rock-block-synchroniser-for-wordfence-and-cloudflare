@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 define('WP_UNINSTALL_PLUGIN', true);
-$network_state = [1 => ['firewall_sync_network_options' => 'offline-private-fixture'], 2 => ['firewall_sync_network_options' => 'offline-private-fixture']];
+$network_state = [1 => ['firewall_sync_network_options' => 'offline-private-fixture', 'firewall_sync_zone_rule_ownership' => ['proof']], 2 => ['firewall_sync_network_options' => 'offline-private-fixture', 'firewall_sync_zone_rule_ownership' => ['proof']]];
 $destination_state = ['pending' => 'unknown']; $blog_stack = []; $blog = 1;
 function is_multisite(): bool { return true; }
 function get_sites(array $args): array { return [1, 2]; }
@@ -37,12 +37,12 @@ if ($destination_state['pending'] !== 'unknown' || $blog !== 1 || $blog_stack !=
 echo "PASS: uninstall removes each network configuration and preserves unresolved destination state\n";
 $expected = [];
 foreach ([1, 2] as $network) {
-  foreach (['firewall_sync_network_reset_watermarks', 'firewall_sync_network_manual_ownership'] as $key) {
+  foreach (['firewall_sync_network_reset_watermarks', 'firewall_sync_network_manual_ownership', 'firewall_sync_zone_rule_ownership'] as $key) {
     $expected[] = 'firewall_sync_state_' . hash('sha256', $network . ':' . $key);
   }
 }
 if ($wpdb->deleted_state_keys !== $expected) { throw new RuntimeException('Uninstall did not remove exact network mutex keys.'); }
-echo "PASS: uninstall removes only the four exact network state mutexes\n";
+echo "PASS: uninstall removes only the six exact network state mutexes\n";
 
 foreach (['wpcf_abuse_incidents','wpcf_abuse_links','wpcf_abuse_state'] as $suffix) {
   if (!in_array('DROP TABLE IF EXISTS `wp_'.$suffix.'`',$wpdb->dropped_tables,true)) { throw new RuntimeException('Reporting storage retained after function-scope uninstall.'); }

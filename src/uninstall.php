@@ -47,6 +47,7 @@ function grey_rock_block_synchroniser_for_wordfence_and_cloudflare_uninstall_sit
   delete_option('firewall_sync_version');
   delete_option('firewall_sync_ddns_state');
   delete_option('firewall_sync_reset_watermarks');
+  delete_option('firewall_sync_zone_rule_ownership');
 
   wp_clear_scheduled_hook('firewall_sync_cron_event');
   wp_clear_scheduled_hook('firewall_sync_cleanup_event');
@@ -78,12 +79,13 @@ if (is_multisite()) {
       'firewall_sync_network_ddns_state',
       'firewall_sync_network_reset_watermarks',
       'firewall_sync_network_manual_ownership',
+      'firewall_sync_zone_rule_ownership',
     ] as $option) {
       delete_network_option((int) $network_id, $option);
     }
     // State mutexes contain no receipts; remove only this network's exact keys.
     // As with table removal, uninstall requires drained synchronization workers.
-    foreach (['firewall_sync_network_reset_watermarks', 'firewall_sync_network_manual_ownership'] as $state_key) {
+    foreach (['firewall_sync_network_reset_watermarks', 'firewall_sync_network_manual_ownership', 'firewall_sync_zone_rule_ownership'] as $state_key) {
       $sentinel = 'firewall_sync_state_' . hash('sha256', (int) $network_id . ':' . $state_key);
       $table = $wpdb->base_prefix . 'options';
       $wpdb->query($wpdb->prepare("DELETE FROM {$table} WHERE option_name = %s", $sentinel));

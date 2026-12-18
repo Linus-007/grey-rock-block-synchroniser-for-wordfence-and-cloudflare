@@ -1,9 +1,8 @@
 # Grey Rock release stages and recovery
 
-This is the current release procedure. Historical Task 9/15 reports describe
-older implementations and are not current execution evidence. No publication
-was authorized by the repair task. The commands below that publish require a
-separate release authorization after review and successful hosted gates.
+The examples below target Grey Rock 1.3.24. Use publishing commands only
+for the authorised version and only after the corresponding checks pass.
+Keep earlier release tags, approval records and receipts intact.
 
 ## PREPARE
 
@@ -14,14 +13,23 @@ metadata in the actual ZIP. The complete SVN tree is checked against that ZIP's
 receipt. Maintenance headings 1.3.11–1.3.13 were restored from existing Git history;
 no published tag was changed. Human review of claims remains necessary.
 
-The CVE approval binds **every byte of every PHP file** in `src`. Changing the
-version header changes this identity. Never regenerate an approval fingerprint
-as part of a version bump. A changed PHP tree requires an actual new approval.
-The current renewal and its original history were preserved by this repair.
+The historical CVE-2026-115560 exception is retired. Do not renew it or
+rewrite historical fingerprints during a version bump. Check the current
+PHP policy and mandatory release evidence. If release documentation changes,
+rebuild the candidate and verify the new commit and ZIP before publishing.
+The repository-root `readme.txt` supplies both the packaged readme and the
+WordPress.org release text. Never edit an existing SVN tag to announce a
+future release.
+
+Before release, verify that the Git remote named `fork` uses
+`git@github.com:Linus-007/grey-rock-block-synchroniser-for-wordfence-and-cloudflare.git`.
+The release scripts check this exact destination. A successful GitHub CLI
+login establishes API access. Verify Git SSH access separately with
+`git ls-remote fork refs/heads/main` before attempting publication.
 
 ## VALIDATE / CI
 
-`make validate` and `make release VERSION=1.3.14` remain the existing local
+`make validate` and `make release VERSION=1.3.24` remain the existing local
 validation/build interfaces. `./scripts/release-plugin.sh validate` additionally
 requires a clean committed main matching fork/main, authenticated main-branch
 workflow results, local scanners and the existing disposable WordPress,
@@ -44,11 +52,11 @@ review; this repair introduces no action-version migration.
 Only after separately authorized publication, use the existing command:
 
 ```sh
-make tag-release VERSION=1.3.14
+make tag-release VERSION=1.3.24
 ```
 
 It checks metadata, source cleanliness, destination, local and remote tag
-absence, authenticated main checks, approval and the local fencing oracle before
+absence, authenticated main checks, the current security policy and the local fencing oracle before
 building and creating/pushing an annotated tag. Every prerequisite runs with
 fail-fast handling. Existing tags cause a stop, including failed release tags.
 Never delete or force-move a published tag to retry a release.
@@ -61,7 +69,7 @@ modify any existing release. A failed tagged workflow with no release can be
 retried on the same immutable tag using the existing workflow's dispatch:
 
 ```sh
-gh workflow run release.yml --ref v1.3.14 -f version=1.3.14
+gh workflow run release.yml --ref v1.3.24 -f version=1.3.24
 ```
 
 Inspect failed jobs first. A partial existing release or expired artifact is a
@@ -87,16 +95,16 @@ set or required. For example, after reviewing the chosen run:
 
 ```sh
 export GITHUB_REPOSITORY=Linus-007/grey-rock-block-synchroniser-for-wordfence-and-cloudflare
-export GREY_ROCK_RELEASE_RUN_ID="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$(git rev-parse HEAD)&per_page=100" --jq '.workflow_runs | map(select(.path == ".github/workflows/release.yml" and .head_branch == "v1.3.14")) | max_by(.run_number) | .id')"
+export GREY_ROCK_RELEASE_RUN_ID="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$(git rev-parse HEAD)&per_page=100" --jq '.workflow_runs | map(select(.path == ".github/workflows/release.yml" and .head_branch == "v1.3.24")) | max_by(.run_number) | .id')"
 export GREY_ROCK_RELEASE_RUN_ATTEMPT="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GREY_ROCK_RELEASE_RUN_ID" --jq '.run_attempt')"
-./scripts/release-plugin.sh publish 1.3.14
+./scripts/release-plugin.sh publish 1.3.24
 ```
 
-The interactive confirmation is `PUBLISH 1.3.14`. Explicitly authorized
+The interactive confirmation is `PUBLISH 1.3.24`. Explicitly authorized
 noninteractive publication uses the exact version and complete destination:
 
 ```sh
-GREY_ROCK_PUBLISH_AUTHORIZATION='PUBLISH 1.3.14 TO https://plugins.svn.wordpress.org/grey-rock-block-synchroniser-for-wordfence-and-cloudflare' ./scripts/release-plugin.sh publish 1.3.14
+GREY_ROCK_PUBLISH_AUTHORIZATION='PUBLISH 1.3.24 TO https://plugins.svn.wordpress.org/grey-rock-block-synchroniser-for-wordfence-and-cloudflare' ./scripts/release-plugin.sh publish 1.3.24
 ```
 
 The publisher verifies the completed release run/attempt, mandatory control
@@ -104,7 +112,7 @@ steps, tag SHA and GitHub artifact ID/digest/source. It downloads that immutable
 artifact and compares all public GitHub asset bytes to it. It verifies the ZIP,
 checksum and complete receipt, extracts validated in-memory bytes, and compares
 both staged SVN trees immediately before committing. It never rebuilds or
-repeats Docker/PHP/security pipelines. CVE approval, pin policy, authenticated
+repeats Docker/PHP/security pipelines. Security policy, action pins, authenticated
 mandatory evidence and exact artifact identity are checked again before commit.
 
 ## REMOTE VERIFY and recovery
@@ -112,14 +120,14 @@ mandatory evidence and exact artifact identity are checked again before commit.
 Run this after a successful or ambiguous SVN transaction or a post-commit failure:
 
 ```sh
-./scripts/release-plugin.sh remote-verify 1.3.14
+./scripts/release-plugin.sh remote-verify 1.3.24
 ```
 
 Keep the authenticated run/attempt environment above. Read-only remote verification permits a dirty working copy after an ambiguous commit and preserves it; publishing still requires a clean working copy. The script reauthenticates
 the immutable artifact and compares the entire versioned remote SVN tag at its
 recorded revision. Matching existing publication is reusable without another
 commit. A nonmatching tag is never overwritten. Remote receipts live under
-`reports/releases/1.3.14/`: github-evidence.json, svn-transaction.log,
+`reports/releases/1.3.24/`: github-evidence.json, svn-transaction.log,
 svn-committed.json, svn-revision.json and svn-verified.json. Preserve this directory
 outside the checkout before cleaning generated reports. Copies alone never
 satisfy current API/artifact/tree verification.

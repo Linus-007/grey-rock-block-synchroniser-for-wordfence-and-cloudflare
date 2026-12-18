@@ -2,7 +2,7 @@
 
 Grey Rock Block Synchroniser for Wordfence and Cloudflare synchronises IP addresses blocked by Wordfence with Cloudflare so unwanted traffic can be stopped at Cloudflare's network edge before it reaches the WordPress server.
 
-![Version](https://img.shields.io/badge/version-1.3.23-blue)
+![Version](https://img.shields.io/badge/version-1.3.24-blue)
 ![Tested with WordPress 7.2](https://img.shields.io/badge/WordPress-tested%20with%207.2-blueviolet)
 ![Licence](https://img.shields.io/badge/licence-GPLv2-blue)
 
@@ -66,7 +66,10 @@ No plugin runtime impact has been identified. This assessment
 does not establish that the hosting PHP runtime or other
 WordPress components are unaffected.
 
-The original approval and all security controls remain unchanged.
+PHP has fixed CVE-2026-115560 upstream. Grey Rock retains the original
+assessment and approval for audit purposes. The release process no longer
+uses that exception. Administrators should check their installed PHP build
+with their hosting provider.
 See [SECURITY.md](SECURITY.md) for details.
 
 ## Vulnerability disclosure
@@ -76,7 +79,7 @@ Report suspected security vulnerabilities privately through the [Patchstack Vuln
 ## Compatibility
 
 - Requires stable WordPress 7.0 or later.
-- Tested with WordPress 7.1.
+- WordPress compatibility target 7.2, as declared in the plugin metadata.
 - Requires PHP 8.2 or later, using a security-patched PHP release.
 - Supports only the current Wordfence release.
 - The compatibility target is the stable Wordfence release resolved from WordPress.org at validation time; check the recorded installed version and block API probe results.
@@ -117,7 +120,7 @@ Clone the repository:
 git clone https://github.com/Linus-007/grey-rock-block-synchroniser-for-wordfence-and-cloudflare.git
 ```
 
-Copy the contents of `src/` into:
+Copy the contents of `src/` together with the repository-root `readme.txt` into:
 
 ```text
 wp-content/plugins/grey-rock-block-synchroniser-for-wordfence-and-cloudflare/
@@ -151,7 +154,7 @@ When the plugin is network activated:
 - Site Admin shows only the current site's Synchronisation Log, including when that site inherits Network Admin configuration.
 - Network Admin provides a combined **Synchronisation Log** containing recent records from every site.
 - Manual Account List Management requires a reason when adding an address and stores that reason with the Cloudflare list item.
-- Cleanup and reconciliation remain available only where the Cloudflare destination and synchronization ownership records are isolated to one site.
+- Site-level cleanup and reconciliation require an isolated destination. Network synchronisation can reconcile a shared Account IP List.
 
 ## Cloudflare setup for new users
 
@@ -872,7 +875,7 @@ In Account IP List mode, the plugin will not remove a pre-existing list entry us
 
 ## Multisite operation
 
-| Configuration | Synchronisation | Cleanup | Reconciliation | Log |
+| Configuration | Synchronisation | Site cleanup | Site reconciliation | Log |
 |---|---:|---:|---:|---|
 | Network configuration inherited by a site | Yes, additive | Disabled | Disabled | Per site |
 | Site-specific override | Yes | Enabled | Enabled | Per site |
@@ -882,7 +885,11 @@ In Account IP List mode, the plugin will not remove a pre-existing list entry us
 
 Each site reads its own Wordfence block list and adds addresses to the shared Cloudflare destination.
 
-Cleanup and reconciliation are disabled because one site's local log cannot determine whether another site still requires the same Cloudflare entry.
+An individual site cannot remove entries from an inherited destination.
+For a shared Account IP List, network synchronisation checks ownership
+across inheriting sites after all of them complete successfully. If a site
+fails, is disabled or is not due, Grey Rock skips this reconciliation.
+This network operation does not reconcile Zone Access Rules.
 
 ### Site-specific configuration
 
@@ -911,9 +918,15 @@ The manual controls manage the configured list only. Cloudflare blocks the liste
 - Automatic retries stop after three failed attempts.
 - A successful retry resets the failure count.
 - Temporary Wordfence expiration times are recorded.
-- Expired entries are removed from Cloudflare during cleanup.
-- Local ownership records are removed only after Cloudflare confirms deletion.
-- An entry already absent from Cloudflare is treated as successfully removed.
+- Cleanup preserves manual ownership. If Cloudflare confirms that a rule is already absent, Grey Rock can finish local cleanup without sending another deletion request.
+- When Wordfence changes the expiry of a synchronised zone block, Grey Rock updates its local timer without creating a new rule.
+
+For automatic expiry and Wordfence withdrawal, Grey Rock checks the
+zone, IP address and Cloudflare rule ID against its record of creating the
+rule. It leaves independent rules and older rules without proof of ownership
+in place, even if they block the same IP. Review these rules in Cloudflare
+before removing them manually. Explicit administrator removal is a separate
+operation.
 
 ## Troubleshooting
 
@@ -1103,6 +1116,17 @@ The generated release file is:
     dist/grey-rock-block-synchroniser-for-wordfence-and-cloudflare.zip
 
 ## Changelog
+
+### 1.3.24
+- Automatic zone cleanup now checks the Cloudflare rule ID before deletion.
+- Refresh expiry dates when Wordfence extends, shortens or makes a block permanent.
+- Keep AbuseIPDB evidence queued after authentication failures and resume large queue scans.
+- Preserve the daily reporting deadline when settings change.
+- Verify block and ownership tables during migration and retry failed legacy updates.
+- Reduce repeated Cloudflare list lookups during consecutive removals.
+- Limit immediate AbuseIPDB dispatches, record daily failures without request data and keep pending evidence available for retry.
+- Update release checks for the December PHP security fixes.
+- Older Cloudflare zone rules without recorded ownership may remain after expiry. Review them before manual removal.
 
 ### 1.3.23
 - Correct GitHub release workflow authentication for WP-CLI version resolution.
@@ -1327,7 +1351,7 @@ This software is supplied without warranty. Test it in a non-production environm
 PHP 8.2 is the minimum supported branch. Security support requires the
 latest stable patch of an upstream
 security-maintained, reviewed branch with no known unresolved applicable
-vulnerability. The reviewed 2026-10-24 policy covers PHP 8.2–8.5 and requires
+vulnerability. The reviewed 2026-12-17 policy covers PHP 8.2–8.5 and requires
 review by 2026-12-31; CI resolves and checks every branch, including exact PHP
 patches in WordPress and WP-CLI. Configured CI coverage is not completed testing.
 WordPress 7.0 is the technical minimum; security support targets current stable
@@ -1348,16 +1372,16 @@ secure TLS and Wordfence. Prefer free tiers where suitable.
 
 See [the support and evidence policy](docs/task15-security-support.md) for lifecycle sources, coverage and release limitations.
 
-As of the 2026-10-24 advisory review, no resolved PHP patch is certified for
-security support here. The October 21 fixes address CVE-2026-109618 and
-CVE-2026-109619, but the October 23 notice describes CVE-2026-115560 pending a
-regular release. Patches through 8.2.35, 8.3.36, 8.4.27 and 8.5.12 are excluded
-by this policy; future versions still require advisory clearance before release.
-The matrix covers maintained candidate branches; current known-affected
-candidates fail closed. No configuration mitigation is treated as a fixed
-version. See https://www.php.net/archive/2026.php for the upstream notices.
+The December 2026 release checks require at least PHP 8.2.37, 8.3.38,
+8.4.29 or 8.5.14 on the corresponding reviewed branch. Use the latest
+stable security update for your branch. Check your hosting provider's
+security notices if it backports fixes. PHP 8.6 is outside this release
+matrix. See https://www.php.net/archive/2026.php for upstream notices.
 
 ## Optional AbuseIPDB reporting
+
+Saving synchronisation settings preserves the next daily reporting deadline.
+Deactivating the plugin clears the daily event.
 
 Configure reporting on the existing settings page. The stored key is never
 rendered in HTML. Leave its input blank to retain it; use Remove stored key to
@@ -1398,9 +1422,14 @@ authorize reporting. Existing audit aggregation is preserved, with Reported
 showing accepted linked incident counts for the displayed group; it does not
 claim that every event or every past occurrence of that IP was reported.
 
-Immediate mode drains eligible pending addresses until none remain or a provider
-limit, uncertain response or worker failure stops progress. Additional pending
-evidence is retained for subsequent workers.
+Immediate mode starts up to 10 requests per dispatch and stops claiming
+new work after 20 seconds. An ongoing request may finish later. Provider
+limits, uncertain responses and worker failures can stop dispatch earlier.
+Each claim examines up to 24 pages of 500 candidates. When that scan limit
+is reached, the next scan resumes from the saved position. Unselected
+evidence remains queued. HTTP 401 and 403 keep evidence pending and pause
+both modes for the affected key for at least 15 minutes. A changed API key
+does not inherit the previous key's evidence.
 Daily maintenance processes immediate backlog, or makes one bulk attempt per key
 per rolling 24 hours. Bulk CSV contains at most 9,999 distinct IPs plus the header
 and stays below 8 MB. Pending evidence expires 30 days after its original source
@@ -1417,7 +1446,15 @@ transactions and a global reporting lease. Mode changes do not reset incident
 identity. Origin-site configuration signatures prevent pending evidence from
 being sent for a changed or disabled destination. Changing an API key retains
 old pending evidence until expiry, but does not transfer it to another credential.
-Uninstall removes the outbox, incident receipts and stored credentials.
+The 30-day submission window is not a storage limit. Receipt rows, associations
+and per-address cooldown records can accumulate until uninstall. Uninstall
+removes the outbox, incident receipts and stored credentials.
+
+On multisite, process WordPress cron events for every independently configured
+site. Grey Rock registers its daily reporting callback in the current site
+context. The callback only considers destinations with the same reporting key
+and mode. Running the network synchronisation command alone does not run each
+site's daily reporting event.
 
 API limits are displayed separately for individual and bulk endpoints from normal
 reporting response headers, with observation timestamps. Missing headers display

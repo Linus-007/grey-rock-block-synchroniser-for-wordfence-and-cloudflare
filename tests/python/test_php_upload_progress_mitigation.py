@@ -68,7 +68,7 @@ class PHPUploadProgressMitigationTests(unittest.TestCase):
         self.assertEqual(policy["unresolved_advisories"], [])
         self.assertEqual(
             policy["minimum_patched"]["8.5"],
-            "8.5.13",
+            "8.5.14",
         )
         override = (
             ROOT / "tests/docker/php-security.ini"
